@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scope Before Search"
+  short_description: "Route a lookup using trusted access and date filters"
+  default_prompt: "Use $scope-before-search to check this lookup against the supplied audience and grants."

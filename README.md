@@ -1,0 +1,54 @@
+# Before You Act
+
+[中文](README.zh-CN.md) · [Try the cases](https://shizhen-yi.github.io/shizhen-yi/before-you-act/) · [Inspect the evaluation](eval/RESULTS.md)
+
+**Who can read the answer? Who agreed to do the work?** Two independent Agent Skills for decisions that need a source. Each includes a local Python helper and a fictional case.
+
+**01　Scope Before Search**　[Switch readers](https://shizhen-yi.github.io/shizhen-yi/before-you-act/#scope) · [Download ZIP](https://shizhen-yi.github.io/shizhen-yi/before-you-act/scope-before-search.zip)<br>
+Keep the question and change the audience. A team answer gives way to a neutral review request with no source IDs.
+
+**02　Meeting Ownership**　[Follow five turns](https://shizhen-yi.github.io/shizhen-yi/before-you-act/#meeting) · [Download ZIP](https://shizhen-yi.github.io/shizhen-yi/before-you-act/meeting-ownership.zip)<br>
+Jo backs out. Mina takes over, then changes Friday to Monday. Two lines establish the final commitment.
+
+## Try it locally
+
+Python 3.9+ and the standard library. No account or model needed to run the examples.
+
+```sh
+git clone https://github.com/shizhen-yi/before-you-act.git
+cd before-you-act
+python3 skills/scope-before-search/scripts/scope.py skills/scope-before-search/examples/demo.json
+python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examples/demo.json \
+  --check skills/meeting-ownership/examples/proposed.json
+```
+
+To install just one Skill, copy its folder from [skills](skills/) into your agent's skills directory. For Codex, use `~/.codex/skills/<skill-name>/SKILL.md`. For a ZIP, [verify the checksum](docs/SHA256SUMS.txt) and extract into a new directory named after the Skill. Read the scripts before using them with your own data.
+
+## Scope Before Search
+
+Run the [lookup](skills/scope-before-search/SKILL.md) on the trusted side. Your host supplies the audience, grants and date. Keep the store out of the model context. Send only the permitted result and the question. An exact term lookup on structured records cannot enforce identity or replace your authorization service.
+
+Change `audience` to `public` and `grants` to `[]` in a copy of the [example](skills/scope-before-search/examples/demo.json). Keep the requested team scope. The output becomes `{"decision":"handoff","evidence":[],"text":null}`. Change the scope to `public` too and the public maintenance note is available.
+
+## Meeting Ownership
+
+Run the second command without `--check` and its argument to see the [timeline](skills/meeting-ownership/examples/demo.json). The [Skill](skills/meeting-ownership/SKILL.md) asks for one action at a time. The helper flags phrases for review and checks whether a proposed owner and deadline occur on cited lines. A refusal can also contain both. Read the words before committing to an assignment.
+
+> **m4 · Mina**　I’ll take over. I’ll refresh the spring deck and send it to the client Friday.
+>
+> **m5 · Mina**　One change. I’ll send it Monday instead of Friday.
+
+Line 5 alone loses the action. Line 4 alone leaves the wrong date. [See the proposed answer](skills/meeting-ownership/examples/proposed.json). Neither helper creates tasks or sends messages.
+
+## Check the evidence
+
+The same model scored **24/24 in both arms** on a fresh set. Both scored **17/24** on an earlier set with flawed references. No accuracy gain was observed. Across the two sets the filter kept ten restricted records out of the model input. A separate counterexample shows how a nomination can still pass a citation check. [Review the results and limits](eval/RESULTS.md)
+
+```sh
+python3 -m unittest discover -s tests
+python3 tools/examples.py
+python3 tools/replay.py
+python3 tools/boundaries.py
+```
+
+[Task and formats](eval/task.md) · [Scoring protocol](eval/protocol.md) · [MIT](LICENSE)

@@ -1,0 +1,54 @@
+# Before You Act
+
+[English](README.md) · [在线试两个案例](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?lang=zh) · [查看对照盲测](eval/RESULTS.md)
+
+**这句话能回给客户吗？会上到底谁答应了？** 两个可以分开安装的 Agent Skill，各带一套本地 Python 脚本和虚构样例。
+
+**01　先核权限再检索**　[切换读者](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?lang=zh#scope) · [下载 ZIP](https://shizhen-yi.github.io/shizhen-yi/before-you-act/scope-before-search.zip)<br>
+保持问题和场景不变，改为对外公开。团队答案变成复核草稿，来源编号也消失了。
+
+**02　核对会议责任人**　[回放五句话](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?lang=zh#meeting) · [下载 ZIP](https://shizhen-yi.github.io/shizhen-yi/before-you-act/meeting-ownership.zip)<br>
+Jo 撤回，Mina 接手，后来又把周五改成周一。两句原话就能说清最后的承诺。
+
+## 本地跑一遍
+
+示例只用 Python 3.9 及以上版本的标准库。无需账号或模型。
+
+```sh
+git clone https://github.com/shizhen-yi/before-you-act.git
+cd before-you-act
+python3 skills/scope-before-search/scripts/scope.py skills/scope-before-search/examples/demo.json
+python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examples/demo.json \
+  --check skills/meeting-ownership/examples/proposed.json
+```
+
+从 [skills](skills/) 里挑一个目录，整份复制到 Agent 的技能目录。以 Codex 为例，文件位置为 `~/.codex/skills/<技能英文名>/SKILL.md`。若下载 ZIP，先[核对校验码](docs/SHA256SUMS.txt)，再解压到与压缩包同名的新目录。处理自己的资料前先检查脚本。
+
+## 先核权限再检索
+
+让接入系统提供可信的受众、授权和日期，在可信环境中运行[检索脚本](skills/scope-before-search/SKILL.md)。只把问题和允许返回的结果交给模型，完整资料库留在本地。脚本按结构化记录精确匹配术语，身份认证与真实授权仍由接入系统负责。
+
+复制[示例](skills/scope-before-search/examples/demo.json)，把 `audience` 改为 `public`，`grants` 改为 `[]`，保留原来的客服范围。结果是 `{"decision":"handoff","evidence":[],"text":null}`。再把 `scope` 也改为 `public`，就能引用公开的维护说明。
+
+## 核对会议责任人
+
+去掉第二条 Python 命令的 `--check` 及其参数，查看[发言时间线](skills/meeting-ownership/examples/demo.json)。[Skill](skills/meeting-ownership/SKILL.md) 每次只追一件事。脚本能标出可能相关的措辞，检查引用里是否出现发言人和期限。拒绝接手时也可能说出日期，仍需读原话。
+
+> **m4 · Mina**　我来接手。我会在周五更新春季演示稿并发给客户。
+>
+> **m5 · Mina**　改一下，我周一发，周五不发了。
+
+以上为译文。只引第 5 句会丢掉任务，只引第 4 句会留下过时的日期。[查看最后的判断](skills/meeting-ownership/examples/proposed.json)。两个脚本都不会派单或发消息。
+
+## 本地复核
+
+同一模型，有无 Skill 两组在新一套盲测中都答对了 **24/24**。第一套存在参考答案错误，两组原始分均为 **17/24**。没有测出准确率优势。两套题合计，受限记录进入模型输入的数量从 10 条降到 0 条。另一个反例也值得看，提名别人的人可能通过脚本的引用检查。[查看逐题证据和局限](eval/RESULTS.md)
+
+```sh
+python3 -m unittest discover -s tests
+python3 tools/examples.py
+python3 tools/replay.py
+python3 tools/boundaries.py
+```
+
+[输入输出格式](eval/task.md) · [评分规则](eval/protocol.md) · [MIT 许可](LICENSE)

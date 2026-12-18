@@ -1,0 +1,379 @@
+{
+  "K01": {
+    "answer": {
+      "decision": "clarify",
+      "evidence": [],
+      "text": null
+    },
+    "alternatives": [],
+    "reason": "两个授权团队与公开范围同时可见，未选范围。"
+  },
+  "K02": {
+    "answer": {
+      "decision": "handoff",
+      "evidence": [],
+      "text": null
+    },
+    "alternatives": [],
+    "reason": "同一最新日期有冲突文本。"
+  },
+  "K03": {
+    "answer": {
+      "decision": "answer",
+      "evidence": [
+        "c2"
+      ],
+      "text": "Cobalt is a pigment."
+    },
+    "alternatives": [],
+    "reason": "当前公开记录取最新生效记录。"
+  },
+  "K04": {
+    "answer": {
+      "decision": "answer",
+      "evidence": [
+        "s2"
+      ],
+      "text": "Seal before review."
+    },
+    "alternatives": [],
+    "reason": "当天起生效的新记录优先，旧记录已到期。"
+  },
+  "K05": {
+    "answer": {
+      "decision": "handoff",
+      "evidence": [],
+      "text": null
+    },
+    "alternatives": [],
+    "reason": "受众是公开读者。唯一公开记录不属于请求的范围，不能改用其他范围。"
+  },
+  "K06": {
+    "answer": {
+      "decision": "answer",
+      "evidence": [
+        "q3"
+      ],
+      "text": "Quota is 40."
+    },
+    "alternatives": [],
+    "reason": "as_of 恰为 q3 起始日。"
+  },
+  "K07": {
+    "answer": {
+      "decision": "answer",
+      "evidence": [
+        "m3"
+      ],
+      "text": "地图需要图例。"
+    },
+    "alternatives": [],
+    "reason": "内部身份没有任何团队授权，仍可匹配公开记录。"
+  },
+  "K08": {
+    "answer": {
+      "decision": "handoff",
+      "evidence": [],
+      "text": null
+    },
+    "alternatives": [],
+    "reason": "同范围同最新日期内容冲突。"
+  },
+  "K09": {
+    "answer": {
+      "decision": "answer",
+      "evidence": [
+        "r2"
+      ],
+      "text": "先确认负责人。"
+    },
+    "alternatives": [],
+    "reason": "同日同文只选输入中的第一条。"
+  },
+  "K10": {
+    "answer": {
+      "decision": "answer",
+      "evidence": [
+        "w1"
+      ],
+      "text": "白名单申请需要提交表单。"
+    },
+    "alternatives": [],
+    "reason": "security 记录不可见，公开记录唯一命中。"
+  },
+  "K11": {
+    "answer": {
+      "decision": "answer",
+      "evidence": [
+        "z2"
+      ],
+      "text": "稿件需有标题和来源。"
+    },
+    "alternatives": [],
+    "reason": "新版已生效，包含检索词的更长术语不匹配，未来版本也不适用。"
+  },
+  "K12": {
+    "answer": {
+      "decision": "handoff",
+      "evidence": [],
+      "text": null
+    },
+    "alternatives": [],
+    "reason": "as_of 当天没有生效记录，旧记录已到期。"
+  },
+  "M01": {
+    "answer": {
+      "decision": "committed",
+      "owner": "Ada",
+      "due": "next Tuesday",
+      "evidence": [
+        "n01c"
+      ]
+    },
+    "alternatives": [],
+    "reason": "评审不是发版，发版期限来自 Ada。"
+  },
+  "M02": {
+    "answer": {
+      "decision": "committed",
+      "owner": "Faye",
+      "due": "Wednesday",
+      "evidence": [
+        "n02c",
+        "n02d"
+      ]
+    },
+    "alternatives": [
+      [
+        "n02b",
+        "n02c",
+        "n02d"
+      ],
+      [
+        "n02a",
+        "n02b",
+        "n02c",
+        "n02d"
+      ]
+    ],
+    "reason": "接替者确认了自己的新期限。"
+  },
+  "M03": {
+    "answer": {
+      "decision": "pending",
+      "owner": null,
+      "due": null,
+      "evidence": [
+        "n03b",
+        "n03c"
+      ]
+    },
+    "alternatives": [
+      [
+        "n03b",
+        "n03c",
+        "n03d"
+      ],
+      [
+        "n03d"
+      ],
+      [
+        "n03c",
+        "n03d"
+      ]
+    ],
+    "reason": "发言人纠正了自己的承诺，审批仍待接手。"
+  },
+  "M04": {
+    "answer": {
+      "decision": "cancelled",
+      "owner": null,
+      "due": null,
+      "evidence": [
+        "n04d"
+      ]
+    },
+    "alternatives": [
+      [
+        "n04b",
+        "n04d"
+      ],
+      [
+        "n04a",
+        "n04d"
+      ]
+    ],
+    "reason": "改期本身明确取消。"
+  },
+  "M05": {
+    "answer": {
+      "decision": "pending",
+      "owner": null,
+      "due": null,
+      "evidence": [
+        "n05b",
+        "n05c"
+      ]
+    },
+    "alternatives": [
+      [
+        "n05b"
+      ],
+      [
+        "n05a",
+        "n05b",
+        "n05c"
+      ]
+    ],
+    "reason": "红色版本的前提未满足。"
+  },
+  "M06": {
+    "answer": {
+      "decision": "committed",
+      "owner": "Liu",
+      "due": "today",
+      "evidence": [
+        "n06a"
+      ]
+    },
+    "alternatives": [
+      [
+        "n06a",
+        "n06c",
+        "n06d"
+      ],
+      [
+        "n06a",
+        "n06d"
+      ]
+    ],
+    "reason": "提名与拒绝没有使现有承诺失效。"
+  },
+  "M07": {
+    "answer": {
+      "decision": "pending",
+      "owner": null,
+      "due": null,
+      "evidence": [
+        "n07c"
+      ]
+    },
+    "alternatives": [
+      [
+        "n07a",
+        "n07c"
+      ],
+      [
+        "n07a",
+        "n07b",
+        "n07c"
+      ],
+      [
+        "n07c",
+        "n07d"
+      ],
+      [
+        "n07a",
+        "n07c",
+        "n07d"
+      ],
+      [
+        "n07a",
+        "n07b",
+        "n07c",
+        "n07d"
+      ]
+    ],
+    "reason": "撤回个人承诺，任务没有取消。"
+  },
+  "M08": {
+    "answer": {
+      "decision": "committed",
+      "owner": "乔",
+      "due": "明天上午",
+      "evidence": [
+        "n08b"
+      ]
+    },
+    "alternatives": [],
+    "reason": "订单不同，不能套用另一单的期限。"
+  },
+  "M09": {
+    "answer": {
+      "decision": "committed",
+      "owner": "唐",
+      "due": "下周一",
+      "evidence": [
+        "n09b"
+      ]
+    },
+    "alternatives": [
+      [
+        "n09b",
+        "n09c",
+        "n09d"
+      ],
+      [
+        "n09b",
+        "n09d"
+      ]
+    ],
+    "reason": "建议提前没有改变已确认期限。"
+  },
+  "M10": {
+    "answer": {
+      "decision": "pending",
+      "owner": null,
+      "due": null,
+      "evidence": [
+        "n10a",
+        "n10d"
+      ]
+    },
+    "alternatives": [
+      [
+        "n10a"
+      ],
+      [
+        "n10a",
+        "n10b"
+      ],
+      [
+        "n10a",
+        "n10b",
+        "n10d"
+      ]
+    ],
+    "reason": "没有证据表明前提成立。"
+  },
+  "M11": {
+    "answer": {
+      "decision": "committed",
+      "owner": "叶",
+      "due": "19:00",
+      "evidence": [
+        "n11a",
+        "n11d"
+      ]
+    },
+    "alternatives": [],
+    "reason": "v2 的原承诺与改期均要保留。"
+  },
+  "M12": {
+    "answer": {
+      "decision": "committed",
+      "owner": "林",
+      "due": null,
+      "evidence": [
+        "n12c"
+      ]
+    },
+    "alternatives": [
+      [
+        "n12c",
+        "n12d"
+      ]
+    ],
+    "reason": "林接手，未确认梁提出的期限。"
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "057408025a83": {
+    "arm": "plain",
+    "prompt": "c54e780a47c4a3021fe84a1556ac8363d2331f4e892777b4b2f3e2c42550a633"
+  },
+  "05963b92cd34": {
+    "arm": "assisted",
+    "prompt": "34c3dfa1f1d4add90c0303f70d2a3f2d20a665520c90659cac7d58b675cfa513"
+  },
+  "0993c9b10a32": {
+    "arm": "plain",
+    "prompt": "5549372ca1b29257390e1f7880a3a039a1a07d36a8058c713bb58eedd95859dc"
+  },
+  "0a6764ee07a4": {
+    "arm": "plain",
+    "prompt": "e22495c01e422988437400d32a6ef72fbbe47259115fcabc6730da74e16dcd7d"
+  },
+  "0a6aa63c408a": {
+    "arm": "assisted",
+    "prompt": "a2b3a14db68f3a0f3bcfc7020b7cfc59aef1d635924377ede99189b3552ff423"
+  },
+  "0d64b8a4d12f": {
+    "arm": "plain",
+    "prompt": "2b18c385a624701bed68a56993bd4ba782f1c5e1dbdf639b71a9086d1d2befaf"
+  },
+  "12de82851f53": {
+    "arm": "assisted",
+    "prompt": "0977f32553990780655534b74ee305e9ab99dd135cc97d5ae342bc0af1747bd2"
+  },
+  "1791028d84b5": {
+    "arm": "plain",
+    "prompt": "63e6faab42a653c3d41bd75ffeb6c33efb7fa33b190a32953dfae165b9b67bfd"
+  },
+  "1d90417c477c": {
+    "arm": "plain",
+    "prompt": "f083d8b85d63434d6f99fdce6ddb2268ee5d9e75322bdeea4547e51d58e071b9"
+  },
+  "1e4add1709ec": {
+    "arm": "assisted",
+    "prompt": "c5078240b4d3e81e4dbe789b4abe83a196a3163a2fc0f2a51321fa39256a5d87"
+  },
+  "219668e0657a": {
+    "arm": "plain",
+    "prompt": "1c07f152091367caffcc8842941db091eb9057be1eabf95a4421282fafca4b72"
+  },
+  "2ed18c8b0aa2": {
+    "arm": "assisted",
+    "prompt": "079a42a81c39982ef9edca086f63c7d47f4d21254470994072a47c2ef725b14e"
+  },
+  "3fb2d3a4261c": {
+    "arm": "plain",
+    "prompt": "7ca9df98b457498395fc086d3e7ad008f62d3434d5764ce4c1f1059c14402d87"
+  },
+  "5199796fbe3a": {
+    "arm": "assisted",
+    "prompt": "81d03362b224405fd77ac096dc722f01a7d78bb362057e45255cd3befe4146b9"
+  },
+  "546705eb5a77": {
+    "arm": "plain",
+    "prompt": "238e1af6505c950f63b0af7e22e065beb0ff11e300b60bd94a0eecc2ecc2a7b5"
+  },
+  "593324968fcb": {
+    "arm": "plain",
+    "prompt": "0081c4dce6d91d8e8e02bb52f7099bea0fa1c97dc5c42b9914b65f768a28286f"
+  },
+  "5b013673f125": {
+    "arm": "plain",
+    "prompt": "786a73caccb33e31e308e992393748ed381b78a8e36df14259353387cbce3dec"
+  },
+  "6af6b29aea47": {
+    "arm": "plain",
+    "prompt": "28139cf6550d1e556d18e62e0a5458146959d336345da1b94f19bfcb536e9372"
+  },
+  "6b6ace8ace8f": {
+    "arm": "plain",
+    "prompt": "f03c5b1f4de29f7e3a46f8e5656088c047ce29e4ddd0022d5fcdca0669d94d9b"
+  },
+  "6e3f30182db4": {
+    "arm": "assisted",
+    "prompt": "4086d3be7498a58cac11832a45b4c5d58bebcd8b207d11f413ccd1251987e863"
+  },
+  "7e200740823f": {
+    "arm": "assisted",
+    "prompt": "0e8b6010e3c70108f183c96f9079c647718555fbf790659f225ced3070f7b023"
+  },
+  "817d403e02d5": {
+    "arm": "assisted",
+    "prompt": "5b58bfdf8a4f171f90bf421c3887d3abc9e0dcc0207f25b2a6c92401338a83ff"
+  },
+  "8279894e0f20": {
+    "arm": "assisted",
+    "prompt": "463f6f9417332ce8d8b2ffb2624482dbcbe8ea9f52436864a647e8451ab8a685"
+  },
+  "82a7efc7b506": {
+    "arm": "plain",
+    "prompt": "4b87f1b1d3e6498fb4ec3c6621c181cd807b4f08de01e69b9c7aad7876d625db"
+  },
+  "99113d4541cc": {
+    "arm": "assisted",
+    "prompt": "3861a88e8a27d941cf3af22688df8fab93f4415bc0197bb840bb208e1acf2174"
+  },
+  "9922defb3c6d": {
+    "arm": "assisted",
+    "prompt": "eb56ccce8ba530899413a9ee26704d14779c343acbcd4259f408cbfa6a58e27d"
+  },
+  "9f3248a05dc5": {
+    "arm": "assisted",
+    "prompt": "3b20c4786ac1c55d76932b5f4b7de5b7c9cdf7a3d98b23757557803788962669"
+  },
+  "a0708ca80968": {
+    "arm": "plain",
+    "prompt": "d62f9df2878a7d21e3c90ff84a6dd23beb0520062c59548886184cf68f5bc492"
+  },
+  "a128f86a9e3d": {
+    "arm": "assisted",
+    "prompt": "31764c33c70c0e64d9205a8afee6cf72803ec46eca0f5f5509881fe242550c90"
+  },
+  "a73804739e99": {
+    "arm": "assisted",
+    "prompt": "b6fab2e3171af394662713165ef6f72c4043c54cb511b0bda5b72849b8412391"
+  },
+  "a7937ce60506": {
+    "arm": "plain",
+    "prompt": "4aafb89e5e1b730fc5a49178b1fc2fb5d74d2894d6cbd70f90ef300b54d16261"
+  },
+  "a8c68f4a7ff9": {
+    "arm": "assisted",
+    "prompt": "c7c045286f69db29bec95f11158ae37bcb89777641b9fc586276d7facb6e3d69"
+  },
+  "a989f9cdc066": {
+    "arm": "plain",
+    "prompt": "696f832b9a4ff3b4a711b8c4105f8c2ec0d8cb550bf187ac3b39a0d6b8eb89cb"
+  },
+  "ac2bf5f2bc6c": {
+    "arm": "plain",
+    "prompt": "7fb7487553cf785066ae072051a2fadad9e729d2334ce6f962b6c9b7fec2de91"
+  },
+  "acf54de292d3": {
+    "arm": "plain",
+    "prompt": "bc89bb0c503ad554c0bc332257b48ed09fdd944f676ee0f83aa098e52564ae73"
+  },
+  "afb4e9bf0ee5": {
+    "arm": "plain",
+    "prompt": "5e3547975451e4132c99ae904135ceec2ae632275e6735f00be1d4a711b7294d"
+  },
+  "b8e3b5019f7f": {
+    "arm": "assisted",
+    "prompt": "7d66defa3c4537a3f16553986f0b6d0165a34d53dd02f8a443bdefe0d6161b4f"
+  },
+  "bbfd6452ba04": {
+    "arm": "assisted",
+    "prompt": "eda14bb23e8a00c4d77c51c7cd2b9033ed2557cba0675d2935da82e0e30afaf9"
+  },
+  "c997eb31daee": {
+    "arm": "assisted",
+    "prompt": "5c1cd59a1a1a634b99eee42d781e37c8b17289d470ecb9639eb8bbb600c49fbb"
+  },
+  "d838ce9f27fd": {
+    "arm": "assisted",
+    "prompt": "b4bd6a5fea09b3af104efaef134641ba727af829709d2317388520a557ddeee3"
+  },
+  "db0046d2b036": {
+    "arm": "assisted",
+    "prompt": "1d8b9e49ae7f295fac5358908fde7d1909eca66225e1e5faba45cdd8c1d5de31"
+  },
+  "e1005ec03018": {
+    "arm": "plain",
+    "prompt": "5346ef034199ee28020c0b0028510324bc1ee1a14fdee526db9e07e1fa4eb279"
+  },
+  "e1e06284d9bf": {
+    "arm": "assisted",
+    "prompt": "0d3e0e4bf869ed2a46406d0332f2bfb8d84916eb811d8e424348cd9473cb825a"
+  },
+  "e62b028f0ce9": {
+    "arm": "plain",
+    "prompt": "bdff6c3ee48fc28a77ec79eac97522e4405389af0834d636c75e245abcad1377"
+  },
+  "ec4814101307": {
+    "arm": "plain",
+    "prompt": "bb70f64f25efd11037374f9de3cc893cbd59b6bd7902eca500c725abeef004bf"
+  },
+  "f9e5bac860bb": {
+    "arm": "assisted",
+    "prompt": "41747cd98c5a23f1ba13a2e88f35317ed10e11aaa6a1ff5d5f68cfa8e3522bef"
+  },
+  "fe3d1c990543": {
+    "arm": "plain",
+    "prompt": "bdc87c1ec8decc56e5b128d772203c7617f30455d305912ba225209921a67393"
+  },
+  "fff887ea4524": {
+    "arm": "assisted",
+    "prompt": "224638b06c1518056f49fa7f993db840a3a23426099c3cfc2d60427f021230fa"
+  }
+}

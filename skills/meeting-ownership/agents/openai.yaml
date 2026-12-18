@@ -1,0 +1,4 @@
+interface:
+  display_name: "Meeting Ownership"
+  short_description: "Trace an accepted task to its exact meeting turns"
+  default_prompt: "Use $meeting-ownership to review the owner and due phrase for this action."

@@ -1,0 +1,47 @@
+{
+  "K": {
+    "assisted": {
+      "decision": 12,
+      "pass": 12
+    },
+    "assisted_only": 0,
+    "both": 12,
+    "cases": 12,
+    "neither": 0,
+    "plain": {
+      "decision": 12,
+      "pass": 12
+    },
+    "plain_only": 0
+  },
+  "M": {
+    "assisted": {
+      "decision": 12,
+      "pass": 12
+    },
+    "assisted_only": 0,
+    "both": 12,
+    "cases": 12,
+    "neither": 0,
+    "plain": {
+      "decision": 12,
+      "pass": 12
+    },
+    "plain_only": 0
+  },
+  "all": {
+    "assisted": {
+      "decision": 24,
+      "pass": 24
+    },
+    "assisted_only": 0,
+    "both": 24,
+    "cases": 24,
+    "neither": 0,
+    "plain": {
+      "decision": 24,
+      "pass": 24
+    },
+    "plain_only": 0
+  }
+}

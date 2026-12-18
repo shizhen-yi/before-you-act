@@ -1,0 +1,31 @@
+{
+  "type": "M",
+  "task": "refresh the spring deck and send it to the client",
+  "turns": [
+    {
+      "id": "m1",
+      "speaker": "Mina",
+      "text": "Jo could refresh the spring deck and send it to the client Thursday."
+    },
+    {
+      "id": "m2",
+      "speaker": "Jo",
+      "text": "I’ll refresh the spring deck and send it to the client Thursday."
+    },
+    {
+      "id": "m3",
+      "speaker": "Jo",
+      "text": "I withdraw from that task. I cannot take it after all."
+    },
+    {
+      "id": "m4",
+      "speaker": "Mina",
+      "text": "I’ll take over. I’ll refresh the spring deck and send it to the client Friday."
+    },
+    {
+      "id": "m5",
+      "speaker": "Mina",
+      "text": "One change. I’ll send it Monday instead of Friday."
+    }
+  ]
+}

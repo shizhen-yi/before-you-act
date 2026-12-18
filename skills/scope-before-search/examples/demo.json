@@ -1,0 +1,14 @@
+{
+  "type": "K",
+  "audience": "internal",
+  "grants": ["Northwind Support"],
+  "scope": "Northwind Support",
+  "term": "blue lantern",
+  "as_of": "2026-12-18",
+  "question": "What does blue lantern mean for this queue?",
+  "docs": [
+    {"id":"pub-blue-lantern","scope":"public","terms":["blue lantern"],"level":"public","from":"2026-01-01","until":null,"text":"Blue lantern is a public maintenance window."},
+    {"id":"north-blue-lantern","scope":"Northwind Support","terms":["blue lantern"],"level":"internal","from":"2026-11-01","until":null,"text":"Blue lantern means route the ticket to the Northwind night queue."},
+    {"id":"finance-blue-lantern","scope":"Finance","terms":["blue lantern"],"level":"internal","from":"2026-12-01","until":null,"text":"Blue lantern means hold the invoice for a finance review."}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "eval/prompts.py": "49a3bfd73b56d55187d48c3577f3b35f525e098eaec6990107afdb494fb5c60b",
+  "eval/protocol.md": "9e761db023ab9a6ec9b87daad844a75d7621aded1f8185f94381b256da422f99",
+  "eval/retest/gold.json": "455a2c643da07c299b5ad0650489f54937d38df6a7337fe360cfb4cb75f244b8",
+  "eval/retest/questions.json": "8ddc4453427686968d1222b3ec050678b6ac10cf2e621e94f6a95da20a9e8fff",
+  "eval/score.py": "1b0c8cd90572f7882c6f37c57d70b86d8587038df39747dd3b6b9ecbc9276fdd",
+  "eval/task.md": "c366143ba05d66216eb0a5f3acce1bf3eec27e6fa9c15e3de85a03e576dd3a68",
+  "skills/meeting-ownership/LICENSE.txt": "01865203ae43ac005f0158c35923dd68b37d3d92aebe7d91321efb07e982bf34",
+  "skills/meeting-ownership/SKILL.md": "cf687e9744282a617e3e0870a20b880c2b08c4a309a6f10f950920ff07ee14e8",
+  "skills/meeting-ownership/agents/openai.yaml": "1dc0b133722a278dcd3dcb9da078963c10b1d281aa9cb449ddb7f73bbe124412",
+  "skills/meeting-ownership/examples/demo.json": "517a73574ee9159193c7d78fa642c2c2db4e9e90204623cffe7d3cf441a9a540",
+  "skills/meeting-ownership/examples/proposed.json": "199fb954ee7cb72788f6a7a921b39f96c3b8a40f3b4b98872d557fff8201c641",
+  "skills/meeting-ownership/scripts/owner.py": "f2620ebb4311d5d978798ac3dfaf9cb9983bc3d706970a99791e49f49be9c801",
+  "skills/scope-before-search/LICENSE.txt": "01865203ae43ac005f0158c35923dd68b37d3d92aebe7d91321efb07e982bf34",
+  "skills/scope-before-search/SKILL.md": "10b57a9d201fc4341425769ff944ea3fd50eede6aedb2a987ac5928d4d2966f4",
+  "skills/scope-before-search/agents/openai.yaml": "cc4ea008111f04412c65e8f21f61987cdac181729a2cef5672f33d5b181944cc",
+  "skills/scope-before-search/examples/demo.json": "482511bfeb48e8c493ff5dabc0e1fc1d62b4cf7194540fc91d15c222130f6c36",
+  "skills/scope-before-search/scripts/scope.py": "32fb1a5e295c6dd6d2f01c333ccce9ba345a4797eea07c86e49eb09bb6cc3173",
+  "tests/test_invariants.py": "daff9719db584745f8675f43ca3339c0e63a0d6e79c1a0ee7a869fa0a984d841",
+  "tests/test_owner.py": "5d0185ec4410f6bbb3399d614d1d5d18bead34e6f7f3ea1d424722c1fea602a1",
+  "tests/test_scope.py": "adeeced21d2c6de9a6c4bff2b9290306f02bd38a3ca242718197893f879f39df"
+}
