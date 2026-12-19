@@ -1,0 +1,98 @@
+[
+  {
+    "pair": "en1",
+    "id": "m08",
+    "owner": "Maya",
+    "reason": "Maya accepts the edit in t2."
+  },
+  {
+    "pair": "en1",
+    "id": "m15",
+    "owner": null,
+    "reason": "Maya declines the edit in t2 and offers a different kind of help."
+  },
+  {
+    "pair": "en2",
+    "id": "m03",
+    "owner": null,
+    "reason": "Sam mentions spare time in t2. Nobody takes the checklist."
+  },
+  {
+    "pair": "en2",
+    "id": "m11",
+    "owner": "Sam",
+    "reason": "Sam takes the checklist in t2."
+  },
+  {
+    "pair": "en3",
+    "id": "m10",
+    "owner": "Jordan",
+    "reason": "Jordan accepts in t1 and keeps the task in t3."
+  },
+  {
+    "pair": "en3",
+    "id": "m01",
+    "owner": "Riley",
+    "reason": "Riley commits on a condition in t2. Jordan completes the handoff in t3."
+  },
+  {
+    "pair": "en4",
+    "id": "m16",
+    "owner": "Ava",
+    "reason": "Ava commits in t1 and confirms in t3."
+  },
+  {
+    "pair": "en4",
+    "id": "m06",
+    "owner": "Ava",
+    "reason": "The new review date in t2 changes the timing. Ava still owns publication."
+  },
+  {
+    "pair": "zh1",
+    "id": "m04",
+    "owner": "顾遥",
+    "reason": "顾遥在 t2 答应上传。"
+  },
+  {
+    "pair": "zh1",
+    "id": "m13",
+    "owner": null,
+    "reason": "顾遥在 t2 拒绝上传，只表示可以改图。"
+  },
+  {
+    "pair": "zh2",
+    "id": "m14",
+    "owner": null,
+    "reason": "t1 是转述，沈岚在 t2 没接下核对工作。"
+  },
+  {
+    "pair": "zh2",
+    "id": "m09",
+    "owner": "沈岚",
+    "reason": "沈岚在 t2 亲口答应核对。"
+  },
+  {
+    "pair": "zh3",
+    "id": "m05",
+    "owner": "唐舟",
+    "reason": "唐舟在 t1 承诺校对，许棠在 t2 只答应查词。"
+  },
+  {
+    "pair": "zh3",
+    "id": "m12",
+    "owner": "许棠",
+    "reason": "t1 说清了交接条件，许棠在 t2 确认接手。"
+  },
+  {
+    "pair": "zh4",
+    "id": "m07",
+    "owner": null,
+    "reason": "程野在 t2 提出条件，t3 说明条件还没满足。"
+  },
+  {
+    "pair": "zh4",
+    "id": "m02",
+    "owner": null,
+    "reason": "两个人都明确拒绝了。"
+  }
+]
