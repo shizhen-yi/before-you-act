@@ -13,6 +13,35 @@ Jordan 已经答应发无障碍测试报告。Riley 说，只要 Jordan 现在�
 
 两场会议最后发言的人都是 Jordan。总选最后发言的人，只能答对其中一场，这一组得零分。
 
+## 答案写了谁，评审又核对了谁？
+
+在 `m01` 中，Jordan 把发报告的任务交给 Riley。问题要求写清发布渠道和最终责任人。五个例子里发布渠道都答对了，只改责任人的回答或评审记录。
+
+```sh
+python3 coverage_check.py
+python3 coverage_check.py --case proof_gap
+```
+
+| 例子 | 答案里的责任人 | 评审记录里的责任人 | 检查结果 |
+| --- | --- | --- | --- |
+| `complete` | Riley | Riley，有依据 | `supported` |
+| `answer_gap` | 没写 | 没提及 | `answer_gap` |
+| `proof_gap` | Riley | 漏查 | `proof_gap` |
+| `wrong_owner` | Jordan | Jordan，与原文矛盾 | `contradicted` |
+| `proof_extra` | 没写 | Riley，有依据 | `proof_extra` |
+
+最后一行容易漏看。原始会议确实把任务交给 Riley，答案却只写了渠道。评审凭会议内容补出了正确人名，反而掩盖了答案的缺项。
+
+这五份回答和评审记录均为手工构造的对照。脚本读取 `cases.jsonl`，按标注核对，不调用模型，不判断评审水平。原有 16 题责任人评分保持不变。
+
+### 换成自己的标注
+
+按打印的 JSON 准备一份本地私有文件，运行 `python3 coverage_check.py --check my-example.json`。只需 Python 3.9 或更高版本和标准库。
+
+- `answer` 填回答全文。`claims` 按顺序列出评审记录。每项的 `claim` 是非空陈述，`verdict` 填评审给出的 `SUPPORTED`、`CONTRADICTED` 或 `UNGROUNDED`。
+- `points` 的每个要点对应一句原文 `excerpt` 和一条从 1 开始的评审序号 `claim`。确认某一侧缺失后，明确填 `null`。一个要点只对应一条评审记录，记录序号不能复用。
+- 输出按输入顺序列出各要点状态及未关联的评审序号。改写或措辞不同也会标为 `wording_review`，只有逐字一致才沿用评审结论。对应关系、缺项与结论均需自行核实，脚本不会回读会议来判断真伪。退出码 0 表示检查已运行，仍可能有缺项。输入无效时返回 2。只接受不超过 1 MiB 的单个 UTF-8 JSON 对象。
+
 ## 先试一条简单规则
 
 进入本目录，使用 Python 3.9 或更新版本运行下方命令。无需账号、模型或第三方包。

@@ -13,6 +13,35 @@ Jordan agrees to post the accessibility report. Riley offers to post it if Jorda
 
 A system that always picks the last speaker gets one transcript right and fails the pair. Try this with your meeting notes extractor before it writes to a task tracker.
 
+## Did the answer name the owner, and did the judge check it?
+
+In `m01` Jordan hands the report to Riley. We ask for two things, the destination and the final owner. Keep the destination correct. Change only the answer about the owner or the judge’s record of it.
+
+```sh
+python3 coverage_check.py
+python3 coverage_check.py --case proof_gap
+```
+
+| Example | Owner in answer | Owner in recorded claims | Check |
+| --- | --- | --- | --- |
+| `complete` | Riley | Riley, supported | `supported` |
+| `answer_gap` | absent | absent | `answer_gap` |
+| `proof_gap` | Riley | absent | `proof_gap` |
+| `wrong_owner` | Jordan | Jordan, contradicted | `contradicted` |
+| `proof_extra` | absent | Riley, supported | `proof_extra` |
+
+The last row is easy to miss. Riley is correct in the transcript, but the answer never mentioned Riley. A supported claim can still be an inaccurate record of the answer.
+
+All five answers and judge records are hand-written controls. No model runs. The script reads `cases.jsonl` and checks explicit mappings. It does not infer meaning, score a judge or alter the 16-case owner test.
+
+### Check an annotated example of your own
+
+Use the printed JSON as a template. Keep a private local file. Run `python3 coverage_check.py --check my-example.json`. Python 3.9+ and the standard library are enough.
+
+- `answer` is text. `claims` is an ordered list. Each claim has a nonempty `claim` and a recorded `verdict` of `SUPPORTED`, `CONTRADICTED` or `UNGROUNDED`.
+- `points` maps each required point to an exact `excerpt` in the answer and a one-based `claim` position. Use `null` explicitly on either side to annotate absence. Check that judgment yourself. This small format supports one claim per point and no shared claim positions.
+- The output lists states in input point order and numbers of unmapped claims. Wording differences yield `wording_review` even for paraphrases. A supplied verdict is repeated only for an exact text match. The script trusts your mapping and verdict. It never verifies them against the transcript. Exit 0 means the check ran, even if it found a gap. Invalid input returns 2. Use one UTF-8 JSON object up to 1 MiB.
+
 ## Run a baseline
 
 From this directory, with Python 3.9 or later, run the following command. No packages, account or model are required.
