@@ -12,7 +12,7 @@ Jo 撤回，Mina 接手，后来又把周五改成周一。两句原话就能说
 
 许棠答应帮忙查几个词。[校对退款说明的任务也交给她了吗？](https://shizhen-yi.github.io/shizhen-yi/before-you-act/pairs.html?lang=zh) 改一句话，再判一次。
 
-两条规则都答对了 5/16，却有两道新错题。[看看哪两个人被错派了](https://shizhen-yi.github.io/shizhen-yi/before-you-act/compare.html?lang=zh)。用[中英文各四组虚构会议](https://huggingface.co/datasets/zackshizhenyi/meeting-owner-pairs)测试自己的提取工具，在浏览器本地对比两份 JSONL，也可用 [Python 离线评分](eval/owner-pairs/README.zh-CN.md)。
+两条规则都答对了 5/16，却有两道新错题。[看看哪两个人被错派了](https://shizhen-yi.github.io/shizhen-yi/before-you-act/compare.html?lang=zh)。用[中英文各四组虚构会议](https://huggingface.co/datasets/zackshizhenyi/meeting-owner-pairs)测试自己的提取工具，在 [Hugging Face 上的同款工具](https://huggingface.co/spaces/zackshizhenyi/meeting-owner-pairs) 里对比两份 JSONL，也可用 [Python 离线评分](eval/owner-pairs/README.zh-CN.md)。
 
 ## 本地跑一遍
 

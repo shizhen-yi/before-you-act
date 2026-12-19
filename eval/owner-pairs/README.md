@@ -40,7 +40,7 @@ For the two examples above, the following lines are correct.
 
 ## Compare two runs
 
-[Compare in your browser](https://shizhen-yi.github.io/shizhen-yi/before-you-act/compare.html) or open [compare.html](compare.html) locally. The example switches from the first speaker to the last. Select `m05`. Did offering to check a few words mean taking over the proofreading?
+Open the comparison on [GitHub Pages](https://shizhen-yi.github.io/shizhen-yi/before-you-act/compare.html) or [Hugging Face Spaces](https://huggingface.co/spaces/zackshizhenyi/meeting-owner-pairs). For offline use, open [compare.html](compare.html) locally. The example switches from the first speaker to the last. Select `m05`. Did offering to check a few words mean taking over the proofreading?
 
 Choose **Compare your runs** and **Fill with example**. In B, set the owner of `m04` to `顾遥`. Compare again. B now scores 6/16, with one new miss left.
 

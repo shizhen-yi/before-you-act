@@ -40,7 +40,7 @@ python3 -I -B score.py --baseline last
 
 ## 比较两次结果
 
-[在浏览器里对比](https://shizhen-yi.github.io/shizhen-yi/before-you-act/compare.html?lang=zh)，也可以在本地直接打开 [compare.html](compare.html)。示例把任务从一律交给首位发言人改为一律交给末位发言人。选 `m05`，看看许棠说的“帮忙查几个词”是否等于接手校对。
+在 [GitHub Pages](https://shizhen-yi.github.io/shizhen-yi/before-you-act/compare.html?lang=zh) 或 [Hugging Face Spaces](https://huggingface.co/spaces/zackshizhenyi/meeting-owner-pairs) 打开同一份对比工具。离线使用时直接打开 [compare.html](compare.html)。示例把任务从一律交给首位发言人改为一律交给末位发言人。选 `m05`，看看许棠说的“帮忙查几个词”是否等于接手校对。
 
 选择“对比两次结果”，点“填入示例”。把 B 中 `m04` 的责任人改为 `顾遥`，再比较一次。B 现在答对 6/16，剩一道新增错题。
 
