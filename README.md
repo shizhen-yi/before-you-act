@@ -10,7 +10,9 @@ Keep the question and change the audience. A team answer gives way to a neutral 
 **02　Meeting Ownership**　[Follow five turns](https://shizhen-yi.github.io/shizhen-yi/before-you-act/#meeting) · [Download ZIP](https://shizhen-yi.github.io/shizhen-yi/before-you-act/meeting-ownership.zip)<br>
 Jo backs out. Mina takes over, then changes Friday to Monday. Two lines establish the final commitment.
 
-[Test your own action extractor on 8 meeting pairs](eval/owner-pairs/README.md). Change one line and see whether the task changes hands. [Compare two runs](eval/owner-pairs/README.md#compare-two-runs) to catch regressions hidden by equal scores.
+Jordan speaks last in both meetings. [Who posts the report?](https://shizhen-yi.github.io/shizhen-yi/before-you-act/pairs.html) Change one line and decide again.
+
+Testing a meeting extractor? Try [eight fictional pairs in English and Chinese](https://huggingface.co/datasets/zackshizhenyi/meeting-owner-pairs), [score them offline](eval/owner-pairs/README.md) and [compare two runs](eval/owner-pairs/README.md#compare-two-runs) to catch regressions hidden by equal scores.
 
 ## Try it locally
 

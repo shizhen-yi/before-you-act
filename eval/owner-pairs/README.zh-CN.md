@@ -2,6 +2,8 @@
 
 [English](README.md) · [16 段虚构会议](cases.jsonl) · [离线评分脚本](score.py)
 
+[先判断两场会议里的责任人](https://shizhen-yi.github.io/shizhen-yi/before-you-act/pairs.html?lang=zh) · [在 Hugging Face 查看输入](https://huggingface.co/datasets/zackshizhenyi/meeting-owner-pairs)
+
 Jordan 已经答应发无障碍测试报告。Riley 说，只要 Jordan 现在交接，就由自己来发。两场会议只有 Jordan 最后一句不同。
 
 | 最后一句，译文 | 谁负责发报告 |

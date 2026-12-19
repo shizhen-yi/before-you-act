@@ -2,6 +2,8 @@
 
 [中文](README.zh-CN.md) · [16 fictional transcripts](cases.jsonl) · [Offline scorer](score.py)
 
+[Decide for yourself](https://shizhen-yi.github.io/shizhen-yi/before-you-act/pairs.html) · [Preview the inputs on Hugging Face](https://huggingface.co/datasets/zackshizhenyi/meeting-owner-pairs)
+
 Jordan agrees to post the accessibility report. Riley offers to post it if Jordan hands it over. Only Jordan's last line changes.
 
 | Last line | Who owns the post? |
