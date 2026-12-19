@@ -36,6 +36,26 @@ For the two examples above, the following lines are correct.
 {"id":"m01","owner":"Riley"}
 ```
 
+## Compare two runs
+
+Two runs can tie and still break different decisions. Try switching from the first speaker to the last.
+
+```sh
+python3 -I -B score.py --baseline last --against-baseline first
+```
+
+Both rules score 5/16 and pass the same one pair. The switch loses `m04` and `m05` and fixes `m09` and `m12`. That gives exit code 1 even though the totals stay flat.
+
+For a CI check, keep the old predictions and run this after changing your prompt or model.
+
+```sh
+python3 -I -B score.py --predictions candidate.jsonl --against previous.jsonl
+```
+
+Both files use the same 16 IDs in any order. You can also compare a file with a rule. The report shows `before` and `after` scores, plus sorted IDs in `regressed_cases`, `recovered_cases`, `regressed_pairs` and `recovered_pairs`. It omits names. A wrong answer that changes to another wrong answer stays a miss.
+
+**Comparison exits 1 if any previously correct decision is now wrong**, even within an already failing pair. Exit 0 only rules out new misses. Check `after.errors` for remaining mistakes. Invalid input on either side exits 2.
+
 ## Read the errors
 
 A pair earns a point only when both owners match. Four pairs switch between assigned and open, two change hands, and two keep the same answer. Half the pairs are in English and half in Chinese. Only one utterance changes per pair.
@@ -46,6 +66,6 @@ A pair earns a point only when both owners match. Four pairs switch between assi
 | `wrong_person` | Someone else accepted the action. |
 | `missed_commitment` | A confirmed owner was left blank. |
 
-The scorer returns 0 for all pairs correct, 1 for any mismatch and 2 for invalid input. Missing, duplicate and unknown IDs are rejected. Blank lines and whitespace around names are ignored. Any non-empty name is otherwise scored literally, including invented names and the string `"null"`. Only JSON `null` means unassigned.
+When scoring a single run, the scorer returns 0 for all pairs correct, 1 for any mismatch and 2 for invalid input. Missing, duplicate and unknown IDs are rejected. Blank lines and whitespace around names are ignored. Any non-empty name is otherwise scored literally, including invented names and the string `"null"`. Only JSON `null` means unassigned.
 
 These small synthetic cases test owner selection. They do not score dates, evidence, permissions or model quality on real meetings. The separate [Meeting Ownership helper](../../skills/meeting-ownership/SKILL.md) checks citations and wording. It does not predict owners.

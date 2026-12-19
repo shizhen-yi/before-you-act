@@ -104,6 +104,62 @@ class OwnerPairs(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.assertNotIn("Traceback", result.stderr)
 
+    def test_equal_totals_can_hide_new_errors(self):
+        result = call("--baseline", "last", "--against-baseline", "first")
+        self.assertEqual(result.returncode, 1)
+        report = json.loads(result.stdout)
+        for side, rule in (("before", "first"), ("after", "last")):
+            self.assertEqual(report[side], json.loads(call("--baseline", rule).stdout))
+        self.assertEqual(report["regressed_cases"], ["m04", "m05"])
+        self.assertEqual(report["recovered_cases"], ["m09", "m12"])
+        self.assertEqual(report["regressed_pairs"], [])
+        self.assertEqual(report["recovered_pairs"], [])
+
+    def test_compare_by_id_and_keep_names_out_of_reports(self):
+        # Lose one complete pair and also miss a case in an already failing pair.
+        def write(path, wrong, rows):
+            batch = [dict(row, owner="Other speaker") if row["id"] in wrong else row for row in rows]
+            path.write_text("\n".join(lines(batch)), encoding="utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old, new = Path(tmp) / "before.jsonl", Path(tmp) / "after.jsonl"
+            write(old, {"m08"}, KEY)
+            write(new, {"m08", "m15", "m03"}, reversed(KEY))
+            newer = call("--predictions", new, "--against", old)
+            self.assertEqual(newer.returncode, 1)
+            self.assertNotIn("Other speaker", newer.stdout + newer.stderr)
+            report = json.loads(newer.stdout)
+            self.assertEqual(report["regressed_cases"], ["m03", "m15"])
+            self.assertEqual(report["regressed_pairs"], ["en2"])
+            older = call("--predictions", old, "--against", new)
+            self.assertEqual(older.returncode, 0)
+            recovery = json.loads(older.stdout)
+            self.assertEqual(recovery["recovered_cases"], ["m03", "m15"])
+            self.assertEqual(recovery["recovered_pairs"], ["en2"])
+            self.assertEqual(recovery["after"]["cases_correct"], 15)
+
+    def test_mixed_modes_and_invalid_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "old.jsonl"
+            path.write_text(call("--template").stdout, encoding="utf-8")
+            left = call("--predictions", path, "--against-baseline", "empty")
+            right = call("--baseline", "empty", "--against", path)
+            self.assertEqual((left.returncode, right.returncode), (0, 0))
+            self.assertEqual(left.stdout, right.stdout)
+            path.write_text('{"id":"m03","owner":"Private name"}', encoding="utf-8")
+            for args in (
+                ("--baseline", "last", "--against", path),
+                ("--predictions", path, "--against-baseline", "first"),
+                ("--template", "--against", path),
+                ("--template", "--against-baseline", "empty"),
+                ("--baseline", "first", "--against", path, "--against-baseline", "last"),
+            ):
+                with self.subTest(args=args):
+                    result = call(*args)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, "")
+                    self.assertNotIn("Private name", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

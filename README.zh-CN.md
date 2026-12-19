@@ -10,7 +10,7 @@
 **02　核对会议责任人**　[回放五句话](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?lang=zh#meeting) · [下载 ZIP](https://shizhen-yi.github.io/shizhen-yi/before-you-act/meeting-ownership.zip)<br>
 Jo 撤回，Mina 接手，后来又把周五改成周一。两句原话就能说清最后的承诺。
 
-[用 8 组会议对照题测自己的提取工具](eval/owner-pairs/README.zh-CN.md)。只改一句话，看看任务该不该换人。
+[用 8 组会议对照题测自己的提取工具](eval/owner-pairs/README.zh-CN.md)。只改一句话，看看任务该不该换人。[比较两次结果](eval/owner-pairs/README.zh-CN.md#比较两次结果)，找出总分没变时新增的错题。
 
 ## 本地跑一遍
 

@@ -65,13 +65,57 @@ def score(answers, guessed):
     }
 
 
+def evaluate(rows, key, path, rule):
+    if path is not None:
+        with path.open(encoding="utf-8") as src:
+            guesses = predictions(src, {r["id"] for r in rows})
+    else:
+        index = 0 if rule == "first" else -1
+        guesses = {
+            r["id"]: None if rule == "empty" else r["turns"][index]["speaker"]
+            for r in rows
+        }
+    return score(key, guesses)
+
+
+def compare(key, before, after):
+    """Compare exact decisions by ID, even when both versions fail a pair."""
+    groups = {r["id"]: r["pair"] for r in key}
+
+    def misses(report):
+        cases = {item for ids in report["errors"].values() for item in ids}
+        return cases, {groups[item] for item in cases}
+
+    old_cases, old_pairs = misses(before)
+    new_cases, new_pairs = misses(after)
+    return {
+        "before": before,
+        "after": after,
+        "regressed_cases": sorted(new_cases - old_cases),
+        "recovered_cases": sorted(old_cases - new_cases),
+        "regressed_pairs": sorted(new_pairs - old_pairs),
+        "recovered_pairs": sorted(old_pairs - new_pairs),
+    }
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Exit 1 for any error in a single score, or any newly wrong case in "
+               "a comparison. Invalid input exits 2.",
+    )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--template", action="store_true", help="write all-null answers as JSONL")
     mode.add_argument("--predictions", type=Path, help="score a JSONL file")
-    mode.add_argument("--baseline", choices=["first", "last", "empty"], help="score a simple rule")
+    rules = ["first", "last", "empty"]
+    mode.add_argument("--baseline", choices=rules, help="score a simple rule")
+    prior = parser.add_mutually_exclusive_group()
+    prior.add_argument("--against", type=Path, help="compare with a previous JSONL file")
+    prior.add_argument("--against-baseline", choices=rules, help="compare with a previous rule")
     args = parser.parse_args()
+    comparing = args.against is not None or args.against_baseline is not None
+    if comparing and args.template:
+        parser.error("--template cannot be used for comparison")
     try:
         inputs = (ROOT / "cases.jsonl").read_text(encoding="utf-8").splitlines()
         rows = [json.loads(line, object_pairs_hook=unique) for line in inputs]
@@ -83,19 +127,15 @@ def main():
         ids = {row["id"] for row in rows}
         if ids != {row["id"] for row in key} or len(ids) != len(rows) or len(ids) != len(key):
             raise ValueError("case IDs and answer key do not agree")
-        if args.predictions:
-            with args.predictions.open(encoding="utf-8") as src:
-                guesses = predictions(src, ids)
-        else:
-            index = 0 if args.baseline == "first" else -1
-            guesses = {
-                r["id"]: None if args.baseline == "empty" else r["turns"][index]["speaker"]
-                for r in rows
-            }
-        result = score(key, guesses)
+        result = evaluate(rows, key, args.predictions, args.baseline)
+        if comparing:
+            previous = evaluate(rows, key, args.against, args.against_baseline)
+            result = compare(key, previous, result)
     except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))
+    if comparing:
+        return 1 if result["regressed_cases"] else 0
     return 0 if result["pairs_correct"] == result["pairs"] else 1
 
 
