@@ -12,7 +12,7 @@ Jo backs out. Mina takes over, then changes Friday to Monday. Two lines establis
 
 Jordan speaks last in both meetings. [Who posts the report?](https://shizhen-yi.github.io/shizhen-yi/before-you-act/pairs.html) Change one line and decide again.
 
-Testing a meeting extractor? Try [eight fictional pairs in English and Chinese](https://huggingface.co/datasets/zackshizhenyi/meeting-owner-pairs), [score them offline](eval/owner-pairs/README.md) and [compare two runs](eval/owner-pairs/README.md#compare-two-runs) to catch regressions hidden by equal scores.
+Two rules both score 5/16. [Find the two new mistakes](https://shizhen-yi.github.io/shizhen-yi/before-you-act/compare.html) and read the lines that settle them. Test your extractor on [eight fictional pairs](https://huggingface.co/datasets/zackshizhenyi/meeting-owner-pairs), then compare two JSONL files in your browser or [run the Python scorer](eval/owner-pairs/README.md).
 
 ## Try it locally
 

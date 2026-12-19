@@ -40,6 +40,12 @@ For the two examples above, the following lines are correct.
 
 ## Compare two runs
 
+[Compare in your browser](https://shizhen-yi.github.io/shizhen-yi/before-you-act/compare.html) or open [compare.html](compare.html) locally. The example switches from the first speaker to the last. Select `m05`. Did offering to check a few words mean taking over the proofreading?
+
+Choose **Compare your runs** and **Fill with example**. In B, set the owner of `m04` to `顾遥`. Compare again. B now scores 6/16, with one new miss left.
+
+Paste or load both sets of predictions, before in A and after in B. Each needs all 16 IDs in the format above, up to 64 KiB of UTF-8 JSONL. Use the original names or `null`. Translations are reading aids. Predictions stay on the page. Download a JSON report of counts and IDs without the names.
+
 Two runs can tie and still break different decisions. Try switching from the first speaker to the last.
 
 ```sh

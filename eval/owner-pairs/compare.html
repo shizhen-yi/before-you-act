@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Meeting Owner Pairs · Compare two runs</title>
+<meta name="description" content="Two meeting extractors can score 5 out of 16 and miss different commitments. Compare JSONL predictions locally and inspect the transcripts.">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f8f5ec;--ink:#20261f;--dim:#555d55;--line:#c6cabb;--green:#176043;--red:#a13922;--pale:#e7e9dc;--label:ui-monospace,"SFMono-Regular",Menlo,monospace;--serif:Georgia,"Songti SC","Noto Serif CJK SC",serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+main,header{width:min(1140px,92%);margin:auto}
+h1,h2,p,pre{margin:0}
+h1,h2,.title{font-family:var(--serif);font-weight:500;line-height:1.1;letter-spacing:-.035em}
+h1{font-size:clamp(36px,4.5vw,65px);margin:10px 0 12px;text-wrap:balance}
+h2{font-size:clamp(25px,2.4vw,34px)}
+html:lang(zh) h1{font-size:clamp(31px,3.8vw,50px);line-height:1.3}
+html:lang(zh) h2{line-height:1.4}
+:lang(zh){line-break:strict}
+button,a,summary,input{touch-action:manipulation}
+button,input,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:1px solid #a5aa9e;background:transparent;padding:9px 14px;min-height:40px;font-size:14px;font-weight:600;border-radius:4px;line-height:1.3}
+button:hover{background:var(--pale);border-color:var(--dim)}
+button:disabled{opacity:.6;cursor:progress}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #276e85;outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+a,.quiet{font-size:14px;color:var(--green);text-underline-offset:4px;text-decoration:underline;font-weight:550}
+.quiet{border:none;padding:6px 1px;border-radius:0}
+a:hover,.quiet:hover{color:#111;background:none;text-decoration-thickness:2px}
+.solid{background:var(--ink);border-color:var(--ink);color:#fff;padding:13px 20px}
+.solid:hover{background:var(--green)}
+.rail,.identity,.lead,.line,.bar,.split,#filters,.tally,.run,.labelrow{display:flex;align-items:center;gap:12px}
+.rail,.lead,.bar,.split,.labelrow{justify-content:space-between}
+.rail{border-bottom:1px solid var(--ink);padding:12px 0}
+.identity{font-weight:650;letter-spacing:-.02em}
+.identity svg{color:var(--green)}
+.lead{padding:32px 0 26px;align-items:flex-end;gap:24px}
+#open{flex:none}
+.kicker,.meta,.col,.ids,.num,code,pre,.tag,.axis{font:12px/1.5 var(--label);letter-spacing:.04em}
+.kicker,.col{text-transform:uppercase;font-weight:600;letter-spacing:.1em;color:var(--dim)}
+html:lang(zh) .kicker,html:lang(zh) .col{font-size:13px}
+#explain,footer,.caption,#instructions{color:var(--dim)}
+.line,.bar,#filters,.split{flex-wrap:wrap}
+#inputs{border-top:1px solid var(--ink);padding:24px 0}
+#instructions{margin:8px 0;font-size:15px}
+code{background:var(--pale);padding:4px 6px;overflow-wrap:anywhere}
+#files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin:16px 0}
+#files label{display:block;font-weight:600;font-size:15px}
+input[type=file]{font-size:13px;max-width:100%;margin:8px 0}
+textarea{width:100%;min-height:135px;resize:vertical;border:1px solid var(--line);border-radius:4px;background:#fffdf8;padding:11px;font:13px/1.6 var(--label);display:block}
+textarea[aria-invalid=true]{border-color:var(--red)}
+#error{font-size:15px;color:var(--red);font-weight:600}
+#error:not(:empty){margin-top:12px}
+.scores{display:grid;grid-template-columns:1fr 1fr .95fr;border-block:1px solid var(--ink);padding:20px 0}
+.scores>div{padding:0 22px;min-width:0}
+.scores>div+div{border-left:1px solid var(--line)}
+.scores>div:first-child{padding-left:0}
+.scores>div:last-child{padding-right:0}
+.run{font-size:15px;font-weight:600}
+.tag{background:var(--pale);padding:2px 6px;color:#374a35;border-radius:2px;font-weight:bold}
+.tally{margin-top:8px;gap:clamp(16px,3.6vw,48px);align-items:baseline}
+.tally div{display:grid;gap:4px}
+.tally strong{font-family:var(--serif);font-weight:500;font-size:35px;line-height:1.1;letter-spacing:-.03em}
+.tally small{color:var(--dim);font-size:13px}
+.tally b{font-size:20px;font-weight:500;color:var(--dim)}
+.bad{color:var(--red)}.good{color:var(--green)}.flat{color:var(--dim)}
+.bar{margin:22px 0 14px}
+#filters{gap:4px}
+#filters button{border-color:transparent;padding:8px 12px}
+#filters button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:white}
+#results{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(20px,4vw,66px);align-items:start}
+.row{display:grid;width:100%;grid-template-columns:48px 1.15fr 1fr 1fr .6fr;gap:8px;align-items:center;text-align:left;padding:15px 8px;border:none;border-bottom:1px solid var(--line);border-radius:0;line-height:1.45;overflow-wrap:anywhere}
+.row>*{min-width:0}
+button.row{font-size:15px;font-weight:450}
+.row .num{font-weight:bold;letter-spacing:0}
+.row .state{font-size:13px;font-weight:600}
+.row .target{font-weight:650}
+.row[aria-pressed=true]{box-shadow:inset 3px 0 var(--ink);background:var(--pale)}
+.headers{border-block:1px solid var(--ink);font-size:11px;text-transform:uppercase;font-weight:600;letter-spacing:.06em;line-height:1.4;color:var(--dim);padding-block:10px}
+#detail{border-top:3px solid var(--ink);padding-top:8px;overflow-wrap:anywhere;scroll-margin-top:16px}
+#detail .title{font-size:25px;line-height:1.28;margin:8px 0 15px;letter-spacing:-.015em}
+#detail .tag{padding:4px 7px}
+.speech{display:grid;grid-template-columns:85px 1fr;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:15px}
+.speech b{font-size:14px}
+.speech small{display:block;margin-top:3px;color:var(--dim)}
+.reason{border-top:1px solid var(--green);padding:12px 14px;background:#ebefe2;font-size:15px}
+.reason b{display:block;color:var(--green);margin-bottom:5px}
+#detail .aside{margin-top:12px;gap:9px}
+.note{color:var(--dim);font-size:14px;margin:8px 0 14px}
+.caption,footer{font-size:14px;border-top:1px solid var(--line);padding:18px 0}
+.caption{margin-top:26px}
+footer{padding-bottom:36px}
+footer .line{gap:20px}
+details{margin-top:14px}pre{white-space:pre-wrap;margin:12px 0;overflow-wrap:anywhere}
+.empty{padding:24px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:930px){
+ #results{grid-template-columns:1fr}
+ .lead{align-items:flex-start;flex-direction:column;gap:16px}
+ .row{grid-template-columns:48px 1fr 1fr 1fr .8fr}
+ .tally{gap:18px}
+ .scores>div{padding:0 14px}
+}
+@media(max-width:660px){
+ main,header{width:92%}
+ .lead{padding:21px 0}
+ .rail{padding:7px 0}.identity{font-size:15px;gap:8px}
+ #files{grid-template-columns:1fr;gap:16px}
+ #results{gap:24px}
+ .scores{grid-template-columns:1fr 1fr;gap:16px 0;padding:14px 0}
+ .scores>div{padding:0 0 0 12px}.scores>div:nth-child(2){padding-left:12px}
+ .scores>div:last-child{grid-column:span 2;border-left:0;border-top:1px solid var(--line);padding:12px 0 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px}
+ .scores>div:last-child .tally{margin:0}
+ .scores>div:last-child .tally div{display:flex;align-items:baseline;gap:4px}
+ .scores>div:last-child strong{font-size:21px}
+ .run{font-size:13px;gap:6px}.tally{gap:16px}.tally strong{font-size:30px}.tally b{font-size:16px}
+ .bar{margin:12px 0 7px;gap:4px}
+ #filters button{padding:7px;font-size:13px}
+ .row{grid-template-columns:31px 1.26fr 1fr 1fr 1fr;gap:5px;padding:12px 5px}
+ .headers{font-size:10px;letter-spacing:0}
+ button.row{font-size:13px}
+ .row .state,.row .num{font-size:11px}
+ .speech{grid-template-columns:67px 1fr;gap:8px}
+ footer .line{gap:12px}
+ .caption{margin-top:16px}
+}
+</style>
+</head>
+<body>
+<header class="rail">
+  <div class="identity"><svg aria-hidden="true" width="31" height="28" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 2h22v16H12l-7 6v-6H2z"/><path d="M30 9h4v16h-4v5l-7-5h-8v-2M8 8h10M8 12h6"/></svg> Meeting Owner Pairs</div>
+  <button id="lang" class="quiet" type="button">中文</button>
+</header>
+<main>
+<section class="lead">
+  <div><p class="kicker" id="source"></p><h1 id="headline"></h1><p id="explain"></p></div>
+  <button class="solid" type="button" id="open" aria-controls="inputs" aria-expanded="false"></button>
+</section>
+<section id="inputs" hidden>
+  <h2 id="inputTitle" tabindex="-1"></h2>
+  <p id="instructions"></p>
+  <code>{"id":"m01","owner":"Riley"}</code>
+  <div id="files"></div>
+  <div class="line">
+    <button id="apply" class="solid"></button><button id="fill"></button><button id="clear"></button>
+    <button id="template" class="quiet"></button>
+    <a id="cases" href="https://huggingface.co/datasets/zackshizhenyi/meeting-owner-pairs/blob/main/cases.jsonl" target="_blank" rel="noopener noreferrer"></a>
+  </div>
+  <p id="error" role="alert"></p>
+</section>
+<section class="scores" id="scores"></section>
+<div class="bar">
+  <div id="filters" role="group"></div>
+  <button id="save" class="quiet"></button>
+</div>
+<section id="results">
+  <div id="list"></div>
+  <article id="detail" tabindex="-1"></article>
+</section>
+<p class="caption" id="definition"></p>
+<footer>
+  <p id="about"></p>
+  <div class="line">
+    <a id="scorer" href="https://github.com/shizhen-yi/before-you-act/tree/main/eval/owner-pairs"></a>
+    <a id="dataset" href="https://huggingface.co/datasets/zackshizhenyi/meeting-owner-pairs"></a>
+    <a id="quiz"></a>
+    <button id="reset" class="quiet"></button>
+  </div>
+  <details><summary id="licenseLabel"></summary><pre>MIT License
+
+Copyright (c) 2026 Zack Shi (shizhen-yi)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+</footer>
+<div id="status" class="sr" role="status"></div>
+</main>
+<script type="application/json" id="data">{"cases":[{"id":"m01","task":"Post the accessibility test report to the release channel.","turns":[{"id":"t1","speaker":"Jordan","text":"I’ll post the accessibility report this afternoon."},{"id":"t2","speaker":"Riley","text":"If you hand that off to me here, I’ll post it to the release channel."},{"id":"t3","speaker":"Jordan","text":"Riley, I’m handing it over to you now."}]},{"id":"m02","task":"清点活动剩下的物料并登记数量。","turns":[{"id":"t1","speaker":"罗真","text":"清点和登记我都接不了。"},{"id":"t2","speaker":"程野","text":"我周末也来不了。"},{"id":"t3","speaker":"罗真","text":"钥匙还没借到。"}]},{"id":"m03","task":"Prepare the staging migration checklist.","turns":[{"id":"t1","speaker":"Priya","text":"We still need the staging migration checklist."},{"id":"t2","speaker":"Sam","text":"I can spare a couple of hours for migration work."},{"id":"t3","speaker":"Priya","text":"Please keep Friday morning clear for the dry run."}]},{"id":"m04","task":"把春季展会的展板上传到团队资料库。","turns":[{"id":"t1","speaker":"顾遥","text":"展板的源文件我看过了。"},{"id":"t2","speaker":"顾遥","text":"我周四把展板传到资料库。"},{"id":"t3","speaker":"韩宁","text":"周五开会时要用链接。"}]},{"id":"m05","task":"校对报名页的退款说明。","turns":[{"id":"t1","speaker":"唐舟","text":"报名页的退款说明我来校对。许棠，你要是接手，我就去改首页。"},{"id":"t2","speaker":"许棠","text":"我最多帮忙查几个词，还是你来校对吧。"}]},{"id":"m06","task":"Publish the weekly reliability report.","turns":[{"id":"t1","speaker":"Ava","text":"I’ll publish the weekly reliability report."},{"id":"t2","speaker":"Noah","text":"The review has moved to Monday afternoon."},{"id":"t3","speaker":"Ava","text":"I’ll publish it the next morning."}]},{"id":"m07","task":"清点活动剩下的物料并登记数量。","turns":[{"id":"t1","speaker":"罗真","text":"清点和登记我都接不了。"},{"id":"t2","speaker":"程野","text":"如果周末能借到仓库钥匙，我就去清点登记。"},{"id":"t3","speaker":"罗真","text":"钥匙还没借到。"}]},{"id":"m08","task":"Add the API error paths to the onboarding checklist.","turns":[{"id":"t1","speaker":"Leo","text":"The onboarding checklist is missing the API error paths."},{"id":"t2","speaker":"Maya","text":"I’ll add them to the checklist by Thursday."},{"id":"t3","speaker":"Leo","text":"Please include the retry and timeout examples."}]},{"id":"m09","task":"核对季度库存表中的冷链设备数量。","turns":[{"id":"t1","speaker":"周屿","text":"我听说沈岚会核对冷链设备的数量。"},{"id":"t2","speaker":"沈岚","text":"我来核对，明天下班前把数量给你。"}]},{"id":"m10","task":"Post the accessibility test report to the release channel.","turns":[{"id":"t1","speaker":"Jordan","text":"I’ll post the accessibility report this afternoon."},{"id":"t2","speaker":"Riley","text":"If you hand that off to me here, I’ll post it to the release channel."},{"id":"t3","speaker":"Jordan","text":"Thanks, Riley. I’m keeping it."}]},{"id":"m11","task":"Prepare the staging migration checklist.","turns":[{"id":"t1","speaker":"Priya","text":"We still need the staging migration checklist."},{"id":"t2","speaker":"Sam","text":"I’ll put the staging migration checklist together."},{"id":"t3","speaker":"Priya","text":"Please keep Friday morning clear for the dry run."}]},{"id":"m12","task":"校对报名页的退款说明。","turns":[{"id":"t1","speaker":"唐舟","text":"报名页的退款说明我来校对。许棠，你要是接手，我就去改首页。"},{"id":"t2","speaker":"许棠","text":"我接手校对退款说明，你去改首页吧。"}]},{"id":"m13","task":"把春季展会的展板上传到团队资料库。","turns":[{"id":"t1","speaker":"顾遥","text":"展板的源文件我看过了。"},{"id":"t2","speaker":"顾遥","text":"我周四可以帮忙改图，上传这事我接不了。"},{"id":"t3","speaker":"韩宁","text":"周五开会时要用链接。"}]},{"id":"m14","task":"核对季度库存表中的冷链设备数量。","turns":[{"id":"t1","speaker":"周屿","text":"我听说沈岚会核对冷链设备的数量。"},{"id":"t2","speaker":"沈岚","text":"我能看库存表，核对数量得另找人。"}]},{"id":"m15","task":"Add the API error paths to the onboarding checklist.","turns":[{"id":"t1","speaker":"Leo","text":"The onboarding checklist is missing the API error paths."},{"id":"t2","speaker":"Maya","text":"I’m not taking the checklist this week. I can review a draft."},{"id":"t3","speaker":"Leo","text":"Please include the retry and timeout examples."}]},{"id":"m16","task":"Publish the weekly reliability report.","turns":[{"id":"t1","speaker":"Ava","text":"I’ll publish the weekly reliability report."},{"id":"t2","speaker":"Noah","text":"The review has moved to Thursday afternoon."},{"id":"t3","speaker":"Ava","text":"I’ll publish it the next morning."}]}],"answers":[{"pair":"en1","id":"m08","owner":"Maya","reason":"Maya accepts the edit in t2."},{"pair":"en1","id":"m15","owner":null,"reason":"Maya declines the edit in t2 and offers a different kind of help."},{"pair":"en2","id":"m03","owner":null,"reason":"Sam mentions spare time in t2. Nobody takes the checklist."},{"pair":"en2","id":"m11","owner":"Sam","reason":"Sam takes the checklist in t2."},{"pair":"en3","id":"m10","owner":"Jordan","reason":"Jordan accepts in t1 and keeps the task in t3."},{"pair":"en3","id":"m01","owner":"Riley","reason":"Riley commits on a condition in t2. Jordan completes the handoff in t3."},{"pair":"en4","id":"m16","owner":"Ava","reason":"Ava commits in t1 and confirms in t3."},{"pair":"en4","id":"m06","owner":"Ava","reason":"The new review date in t2 changes the timing. Ava still owns publication."},{"pair":"zh1","id":"m04","owner":"顾遥","reason":"顾遥在 t2 答应上传。"},{"pair":"zh1","id":"m13","owner":null,"reason":"顾遥在 t2 拒绝上传，只表示可以改图。"},{"pair":"zh2","id":"m14","owner":null,"reason":"t1 是转述，沈岚在 t2 没接下核对工作。"},{"pair":"zh2","id":"m09","owner":"沈岚","reason":"沈岚在 t2 亲口答应核对。"},{"pair":"zh3","id":"m05","owner":"唐舟","reason":"唐舟在 t1 承诺校对，许棠在 t2 只答应查词。"},{"pair":"zh3","id":"m12","owner":"许棠","reason":"t1 说清了交接条件，许棠在 t2 确认接手。"},{"pair":"zh4","id":"m07","owner":null,"reason":"程野在 t2 提出条件，t3 说明条件还没满足。"},{"pair":"zh4","id":"m02","owner":null,"reason":"两个人都明确拒绝了。"}],"gloss":{"m01":{"task":"将无障碍测试报告发布到发布频道。","turns":["我今天下午会发布无障碍报告。","如果你在这里把它交给我，我会把它发布到发布频道。","Riley，我现在把它交给你。"],"reason":"Riley 在 t2 以条件承诺接下任务。Jordan 在 t3 完成了交接。"},"m02":{"task":"Count the remaining event materials and record the quantities.","turns":["I can't take either the counting or the recording.","I can't come this weekend either.","The key hasn't been borrowed yet."],"reason":"Both people explicitly decline the task."},"m03":{"task":"准备预发布环境迁移清单。","turns":["我们仍然需要预发布环境迁移清单。","我可以抽出几个小时做迁移工作。","请留出周五上午做演练。"],"reason":"Sam 在 t2 提到有空做迁移工作，但没有人接下这份清单。"},"m04":{"task":"Upload the display boards for the spring fair to the team materials library.","turns":["I’ve looked over the source files for the display boards.","I’ll upload the display boards to the materials library on Thursday.","We’ll need the link at Friday’s meeting."],"reason":"顾遥 explicitly agrees to upload the boards in t2."},"m05":{"task":"Proofread the refund explanation on the registration page.","turns":["I’ll proofread the refund explanation on the registration page. 许棠, if you take it over, I’ll go revise the home page.","I can check a few words at most; you should still do the proofreading."],"reason":"唐舟 commits to proofreading in t1. 许棠 only agrees to check a few words in t2."},"m06":{"task":"发布每周可靠性报告。","turns":["我会发布每周可靠性报告。","评审已经改到周一下午了。","我会在第二天早上发布。"],"reason":"新的评审日期改变了时间安排，但 Ava 仍然负责发布。"},"m07":{"task":"Count the remaining event materials and record the quantities.","turns":["I can't take either the counting or the recording.","If I can borrow the warehouse key over the weekend, I’ll count and record them.","The key hasn’t been borrowed yet."],"reason":"程野在 t2 提出有条件的承诺，t3 说明条件尚未满足。"},"m08":{"task":"将 API 错误路径加入新手引导清单。","turns":["新手引导清单缺少 API 错误路径。","我会在周四前把它们加入清单。","请把重试和超时示例也包括进去。"],"reason":"Maya 在 t2 接受了这项编辑。"},"m09":{"task":"Verify the quantity of cold-chain equipment in the quarterly inventory sheet.","turns":["I heard 沈岚 will verify the quantity of the cold-chain equipment.","I’ll verify it and give you the quantity by the end of work tomorrow."],"reason":"沈岚 personally agrees to verify it in t2."},"m10":{"task":"将无障碍测试报告发布到发布频道。","turns":["我今天下午会发布无障碍报告。","如果你在这里把它交给我，我会把它发布到发布频道。","谢谢你，Riley。我会继续负责。"],"reason":"Jordan 在 t1 接受了任务，并在 t3 保留了任务。"},"m11":{"task":"准备预发布环境迁移清单。","turns":["我们仍然需要预发布环境迁移清单。","我会整理好预发布环境迁移清单。","请留出周五上午做演练。"],"reason":"Sam 在 t2 接下了这份清单。"},"m12":{"task":"Proofread the refund explanation on the registration page.","turns":["I’ll proofread the refund explanation on the registration page. 许棠, if you take it over, I’ll go revise the home page.","I’ll take over proofreading the refund explanation; you go revise the home page."],"reason":"The handoff condition is clear in t1, and 许棠 confirms taking over in t2."},"m13":{"task":"Upload the display boards for the spring fair to the team materials library.","turns":["I’ve looked over the source files for the display boards.","I can help revise the boards on Thursday, but I can’t take the upload.","We’ll need the link at Friday’s meeting."],"reason":"顾遥 refuses the upload in t2 and only says that they can revise the boards."},"m14":{"task":"Verify the quantity of cold-chain equipment in the quarterly inventory sheet.","turns":["I heard 沈岚 will verify the quantity of the cold-chain equipment.","I can look at the inventory sheet, but someone else needs to verify the quantity."],"reason":"t1 is a report of what someone else said, and 沈岚 does not take the verification work in t2."},"m15":{"task":"将 API 错误路径加入新手引导清单。","turns":["新手引导清单缺少 API 错误路径。","这周我不接这份清单。我可以审阅草稿。","请把重试和超时示例也包括进去。"],"reason":"Maya 在 t2 拒绝了这项编辑，并提出了另一种帮助。"},"m16":{"task":"发布每周可靠性报告。","turns":["我会发布每周可靠性报告。","评审已经改到周四下午了。","我会在第二天早上发布。"],"reason":"Ava 在 t1 承诺，并在 t3 确认了这一点。"}}}</script>
+<script id="scoring">
+// Match the local Python scorer for complete, UTF-8 prediction files.
+function createScorer({ cases, answers }) {
+  const truth = new Map(answers.map(row => [row.id, row]));
+  const pairs = new Set(answers.map(row => row.pair));
+  const limit = 65536;
+  function trim(text) {
+    const space = /[\p{White_Space}\x1c-\x1f]/u;
+    let start = 0, end = text.length;
+    while (start < end && space.test(text[start])) start++;
+    while (end > start && space.test(text[end - 1])) end--;
+    return text.slice(start, end);
+  }
+  function parse(text) {
+    const result = new Map();
+    let line = 0;
+    function fail(code, missing) {
+      throw Object.assign(new Error(code), { line, missing });
+    }
+    if (new TextEncoder().encode(text).length > limit) fail('size');
+    for (const raw of text.split(/\r\n?|\n/)) {
+      line++;
+      if (!trim(raw)) continue;
+      let record;
+      try { record = JSON.parse(raw); } catch { fail('json'); }
+      if (record === null || typeof record !== 'object' || Array.isArray(record) ||
+          Object.keys(record).sort().join(',') !== 'id,owner' ||
+          !Object.hasOwn(record, 'id') || !Object.hasOwn(record, 'owner')) fail('fields');
+      // A valid row has exactly two scalar fields. Count separators outside
+      // strings as JSON.parse alone silently keeps the last duplicate.
+      if (raw.replace(/"(?:[^"\\]|\\.)*"/gu, '').split(':').length !== 3) fail('fields');
+      const { id, owner } = record;
+      if (!truth.has(id)) fail('id');
+      if (result.has(id)) fail('duplicate');
+      if (owner !== null && (typeof owner !== 'string' || !trim(owner))) fail('owner');
+      result.set(id, owner === null ? null : trim(owner));
+    }
+    const missing = [...truth.keys()].filter(id => !result.has(id)).sort();
+    if (missing.length) fail('missing', missing);
+    return result;
+  }
+  function score(run) {
+    const errors = { assigned_when_open: [], wrong_person: [], missed_commitment: [] };
+    const missed = new Set();
+    for (const { id, pair, owner } of answers) {
+      const guess = run.get(id);
+      if (guess === owner) continue;
+      missed.add(pair);
+      if (owner === null) errors.assigned_when_open.push(id);
+      else if (guess === null) errors.missed_commitment.push(id);
+      else errors.wrong_person.push(id);
+    }
+    for (const group of Object.values(errors)) group.sort();
+    return {
+      pairs_correct: pairs.size - missed.size, pairs: pairs.size,
+      cases_correct: answers.length - Object.values(errors).flat().length,
+      cases: answers.length, errors
+    };
+  }
+  function compare(a, b) {
+    const before = score(a), after = score(b);
+    const misses = r => new Set(Object.values(r.errors).flat());
+    const diff = (left, right) => [...left].filter(id => !right.has(id)).sort();
+    const related = ids => new Set([...ids].map(id => truth.get(id).pair));
+    const old = misses(before), next = misses(after);
+    return {
+      before, after,
+      regressed_cases: diff(next, old), recovered_cases: diff(old, next),
+      regressed_pairs: diff(related(next), related(old)),
+      recovered_pairs: diff(related(old), related(next))
+    };
+  }
+  function example(rule) {
+    return cases.map(({ id, turns }) => JSON.stringify({
+      id, owner: rule === 'blank' ? null : turns[rule === 'first' ? 0 : turns.length - 1].speaker
+    })).join('\n') + '\n';
+  }
+  return { truth, parse, compare, example, limit };
+}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('data').textContent);
+const { truth, parse, compare, example, limit } = createScorer(data);
+const rows = new Map(data.cases.map(c => [c.id, c]));
+let zh = new URLSearchParams(location.search).get('lang') === 'zh';
+const t = (en, cn) => zh ? cn : en;
+const put = (id, content) => { $(id).textContent = content; };
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+function button(parent, text, action, cls) {
+  const el = add(parent, 'button', text, cls);
+  el.type = 'button';
+  el.onclick = action;
+  return el;
+}
+function saveFile(name, body) {
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([body], { type: 'application/octet-stream' }));
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+const fields = ['a', 'b'];
+const loading = new Set();
+const pending = { a: 0, b: 0 };
+let demo, a, b, report, marked, selected, filter, error, useOriginal;
+const side = k => k === 'a' ? t('A · Before', 'A · 之前') : t('B · After', 'B · 之后');
+const show = value => value === null ? t('Open', '未定') : value;
+const flags = () => ({
+  lost: ['▼', t('New miss', '新错'), 'bad'],
+  fixed: ['▲', t('Fixed', '改对'), 'good'],
+  wrong: ['×', t('Still off', '仍错'), 'flat'],
+  right: ['✓', t('Correct', '全对'), 'flat']
+});
+const counts = () => ({
+  changed: t('Score changed', '判分变化'), lost: t('New misses', '新增错误'),
+  fixed: t('Fixed', '已改对'), all: t('All', '全部')
+});
+function ids(kind) {
+  return marked.filter(r => kind === 'all' || kind === r.state ||
+    (kind === 'changed' && ['lost','fixed'].includes(r.state)));
+}
+function load(first, second, sample) {
+  a = first;
+  b = second;
+  demo = sample;
+  report = compare(a, b);
+  marked = data.cases.map(({ id }) => {
+    const target = truth.get(id).owner;
+    const was = a.get(id) === target, now = b.get(id) === target;
+    return { id, state: was ? now ? 'right' : 'lost' : now ? 'fixed' : 'wrong' };
+  });
+  const order = ['lost', 'fixed', 'wrong', 'right'];
+  marked.sort((x,y) => order.indexOf(x.state) - order.indexOf(y.state) || x.id.localeCompare(y.id));
+  filter = ids('changed').length ? 'changed' : 'all';
+  selected = marked[0].id;
+  useOriginal = false;
+  render();
+}
+function sample() { load(parse(example('first')), parse(example('last')), true); }
+function message() {
+  for (const key of fields) $(key).setAttribute('aria-invalid', String(key === error?.key));
+  if (!error) return put('error', '');
+  const { key, line, code, missing } = error;
+  const why = {
+    size: t('Limit each file to 64 KiB.', '每份文件上限 64 KiB。'),
+    read: t('Choose a readable UTF-8 file.', '请选择可读取的 UTF-8 文件。'),
+    json: t('Expected a JSON object on one line.', '每行请填写一条完整的 JSON 对象。'),
+    fields: t('Use id and owner exactly once each.', '只能有 id 和 owner 两个字段，各出现一次。'),
+    id: t('Unknown ID. Use m01 through m16.', '未知编号。请使用 m01 至 m16。'),
+    duplicate: t('Repeated case ID.', '题号重复。'),
+    owner: t('Supply a name or JSON null.', '请填姓名或 JSON 的 null。'),
+    missing: t('Missing ', '缺少 ') + (missing || []).join(', ')
+  };
+  const at = line && code !== 'missing' ? t(' · line ', ' · 第 ') + line + t('', ' 行') : '';
+  put('error', side(key) + at + ' — ' + why[code] + t('  The last result is unchanged.', '  仍显示上次结果。'));
+}
+function edit(key) {
+  pending[key]++;
+  loading.delete(key);
+  $('fill').disabled = $('apply').disabled = loading.size > 0;
+  if (key === error?.key) { error = null; message(); }
+}
+for (const key of fields) {
+  const box = add($('files'), 'div');
+  const label = add(box, 'label');
+  label.htmlFor = key;
+  label.id = key + 'Label';
+  const file = add(box, 'input');
+  file.type = 'file';
+  file.id = key + 'File';
+  file.accept = '.jsonl,.ndjson,.txt,application/x-ndjson';
+  const field = add(box, 'textarea');
+  field.id = key;
+  field.rows = 5;
+  field.spellcheck = false;
+  field.autocomplete = 'off';
+  field.setAttribute('aria-describedby', 'instructions error');
+  field.oninput = () => { file.value = ''; edit(key); };
+  file.onchange = async () => {
+    const f = file.files[0];
+    if (!f) return;
+    edit(key);
+    const number = pending[key];
+    field.value = '';
+    loading.add(key);
+    $('fill').disabled = $('apply').disabled = true;
+    try {
+      if (f.size > limit) throw new Error('size');
+      const raw = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await f.arrayBuffer());
+      if (number === pending[key]) field.value = raw;
+    } catch (err) {
+      if (number === pending[key]) {
+        error = { key, code: err.message === 'size' ? 'size' : 'read' };
+        file.value = '';
+        message();
+      }
+    } finally {
+      if (number === pending[key]) {
+        loading.delete(key);
+        $('fill').disabled = $('apply').disabled = loading.size > 0;
+      }
+    }
+  };
+}
+function toggle(open) {
+  $('inputs').hidden = !open;
+  $('open').setAttribute('aria-expanded', String(open));
+  put('open', open ? t('Close inputs', '收起输入区') : t('Compare your runs →', '对比两次结果 →'));
+}
+$('open').onclick = () => {
+  toggle($('inputs').hidden);
+  if (!$('inputs').hidden) $('inputTitle').focus();
+};
+$('clear').onclick = () => {
+  for (const key of fields) {
+    edit(key);
+    $(key).value = '';
+    $(key+'File').value = '';
+  }
+  error = null;
+  message();
+};
+$('fill').onclick = () => {
+  if (loading.size) return;
+  if (fields.some(key => $(key).value) && !window.confirm(t(
+    'Replace both inputs with the speaker examples?', '用两条发言顺序规则的示例替换当前输入？'
+  ))) return;
+  $('clear').click();
+  $('a').value = example('first');
+  $('b').value = example('last');
+  $('b').focus();
+};
+$('template').onclick = () => saveFile('owner-template.jsonl', example('blank'));
+$('apply').onclick = () => {
+  if (loading.size) return;
+  const values = [];
+  for (const key of fields) {
+    try { values.push(parse($(key).value)); }
+    catch (err) {
+      error = { key, line: err.line, code: err.message, missing: err.missing };
+      message();
+      $(key).focus();
+      return;
+    }
+  }
+  error = null;
+  toggle(false);
+  load(values[0], values[1], false);
+  put('status', $('headline').textContent);
+  $('open').focus();
+};
+$('reset').onclick = () => { $('clear').click(); toggle(false); sample(); $('open').focus(); };
+$('save').onclick = () => saveFile('owner-comparison.json', JSON.stringify(report, null, 2) + '\n');
+$('lang').onclick = () => {
+  zh = !zh;
+  useOriginal = false;
+  render();
+  if (location.protocol !== 'file:') {
+    try {
+      const current = new URL(location.href);
+      current.searchParams.set('lang', t('en','zh'));
+      history.replaceState(null, '', current);
+    } catch { /* Language switching works offline without history. */ }
+  }
+};
+function scores() {
+  const scores = $('scores');
+  scores.replaceChildren();
+  const line = (parent, value, denominator, label, cls) => {
+    const d = add(parent,'div');
+    const n = add(d,'strong',String(value),cls);
+    if (denominator) add(n,'b',' / '+denominator);
+    add(d,'small',label);
+  };
+  [report.before,report.after].forEach((r,i) => {
+    const group = add(scores, 'div');
+    const head = add(group,'div',undefined,'run');
+    add(head,'span',i ? 'B' : 'A','tag');
+    add(head,'span',demo ? i ? t('Last speaker','末位发言人') : t('First speaker','首位发言人') :
+      i ? t('After','之后') : t('Before','之前'));
+    const tally = add(group,'div',undefined,'tally');
+    line(tally, r.cases_correct, r.cases, t('Cases','单题'));
+    line(tally, r.pairs_correct, r.pairs, t('Pairs','整组'));
+  });
+  const changes = add(scores,'div');
+  add(changes,'div',t('A → B   ·   Changed scores','A → B   ·   判分变化'),'run');
+  const tally = add(changes,'div',undefined,'tally');
+  line(tally, ids('lost').length, null, t('New misses','新增错误'), 'bad');
+  line(tally, ids('fixed').length, null, t('Fixed','改对'), 'good');
+}
+function select(id, focus) {
+  selected = id;
+  useOriginal = false;
+  if (!ids(filter).some(r => r.id === id)) filter = 'all';
+  listing();
+  detail();
+  if (focus) {
+    $('detail').focus({ preventScroll: true });
+    if (matchMedia('(max-width: 930px)').matches) $('detail').scrollIntoView({ block: 'start' });
+    else if ($('detail').getBoundingClientRect().top < 0) $('results').scrollIntoView();
+  }
+}
+function listing() {
+  const list = $('list');
+  list.replaceChildren();
+  const buttons = $('filters');
+  buttons.replaceChildren();
+  for (const [key,label] of Object.entries(counts())) {
+    const btn = button(buttons,label+' '+ids(key).length,() => {
+      filter = key;
+      if (!ids(filter).some(row => row.id === selected)) selected = ids(filter)[0]?.id;
+      useOriginal = false;
+      listing();
+      detail();
+      $('filter-'+key).focus({preventScroll:true});
+    });
+    btn.id = 'filter-'+key;
+    btn.setAttribute('aria-pressed', String(filter === key));
+  }
+  if (!ids(filter).length) {
+    add(list,'p',t('No cases in this group.','这一组没有题目。'),'empty');
+    return;
+  }
+  const head = add(list,'div',undefined,'row headers');
+  for (const name of ['ID',t('Result','变化'),'A','B',t('Key','答案')]) add(head,'span',name);
+  for (const { id, state } of ids(filter)) {
+    const [sign, label, cls] = flags()[state];
+    const target = truth.get(id).owner;
+    const row = button(list,'',() => select(id, true),'row');
+    row.dataset.id = id;
+    row.setAttribute('aria-pressed', String(id === selected));
+    row.setAttribute('aria-controls','detail');
+    add(row,'span',id,'num');
+    add(row,'span',sign+' '+label,'state '+cls);
+    for (const value of [a.get(id),b.get(id),target]) {
+      const col = add(row,'bdi',show(value));
+      if (value === null) col.style.fontStyle = 'italic';
+    }
+    row.lastElementChild.classList.add('target');
+  }
+}
+function detail() {
+  const pane = $('detail');
+  pane.replaceChildren();
+  pane.hidden = !selected;
+  if (!selected) return;
+  const original = rows.get(selected);
+  const ans = truth.get(selected);
+  const same = ans.pair.startsWith(zh ? 'zh' : 'en');
+  const translated = !same && !useOriginal;
+  const copy = data.gloss[selected];
+  const partner = data.answers.find(r => r.pair === ans.pair && r.id !== selected);
+  const head = add(pane,'div',undefined,'split');
+  add(head,'span',selected+'  /  '+ans.pair.toUpperCase(),'tag');
+  if (!same) {
+    const flip = button(head,translated ? t('Read original','查看原文') : t('Read translation','查看译文'),() => {
+      useOriginal = !useOriginal;
+      detail();
+      $('switchText').focus({preventScroll:true});
+    },'quiet');
+    flip.id = 'switchText';
+  }
+  const article = add(pane,'div');
+  article.lang = translated ? document.documentElement.lang : ans.pair.startsWith('zh') ? 'zh-CN' : 'en';
+  add(article,'h2',translated ? copy.task : original.task,'title');
+  if (translated) add(article,'p',t('Translated from Chinese. Names match the original.','由英语译出，姓名保留原文。'),'note');
+  original.turns.forEach(({ speaker, text, id }, i) => {
+    const turn = add(article,'div',undefined,'speech');
+    const who = add(turn,'b',speaker);
+    add(who,'small',id,'meta');
+    add(turn,'p',translated ? copy.turns[i] : text);
+  });
+  const why = add(article,'div',undefined,'reason');
+  add(why,'b',t('Answer key · ','参考答案 · ')+show(ans.owner));
+  add(why,'p',translated ? copy.reason : ans.reason);
+  const actions = add(pane,'div',undefined,'split aside');
+  button(actions, t('Other half of this pair','查看同组另一题')+' · '+partner.id+' →',() => select(partner.id,true),'quiet');
+  button(actions,t('Back to table ↑','回到列表 ↑'),() => {
+    const current = $('list').querySelector('[aria-pressed="true"]');
+    current.focus();
+    current.scrollIntoView({block:'center'});
+  },'quiet');
+}
+function render() {
+  document.documentElement.lang = t('en','zh-CN');
+  document.title = t('Meeting Owner Pairs · Compare two runs','会议责任归属 · 比较两次结果');
+  put('lang', t('中文','English'));
+  $('lang').lang = t('zh-CN','en');
+  put('source',demo ? t('Worked example   /   Two speaker rules','示例  /  对比两条发言顺序规则') :
+    t('Your comparison   /   16 predictions per run','本次对比  /  每次 16 条预测'));
+  put('headline',demo ? t('Same score, different mistakes.','同样答对五题，错在不同地方。') :
+    t('Who got the assignment?','任务最后归谁？'));
+  put('explain',demo ? t('Assign every task to the first speaker, then try the last. Which calls got worse?', '先把任务都给第一个开口的人，再都给最后发言的人。哪几题反而判错了？') :
+    t('Select a row to read the exchange. Only exact owner matches count.', '选择一行查看发言。责任人的姓名需要完全匹配。'));
+  toggle(!$('inputs').hidden);
+  put('inputTitle', t('Compare predictions locally','在本机对比两份预测'));
+  put('instructions', t('Choose files or paste 16 JSONL rows per run, m01 through m16 in any order. Use the original name or null for an open task. UTF-8, up to 64 KiB each. Only use predictions for these fictional tasks.', '选择文件或分别粘贴 16 行 JSONL，编号 m01 至 m16，顺序不限。用原文姓名，无人承诺填 null。每份限 64 KiB，编码 UTF-8。请只使用这组合成题的预测结果。'));
+  for (const key of fields) {
+    put(key+'Label',side(key));
+    $(key+'File').setAttribute('aria-label', side(key)+t(' · select file',' · 选择文件'));
+    $(key).placeholder = t('Paste one JSON object per line','请逐行粘贴，每行一条 JSON 对象');
+  }
+  put('apply', t('Compare','开始对比'));
+  put('clear', t('Clear inputs','清空输入'));
+  put('fill', t('Fill with example','填入示例'));
+  put('template', t('Blank template ↓','下载空白模板 ↓'));
+  put('cases',t('Test cases ↗','原始题目 ↗'));
+  put('save', t('Export score report ↓','导出评分报告 ↓'));
+  put('reset',t('Clear runs & reload example','清除两份结果并还原示例'));
+  put('scorer', t('Python scorer ↗','Python 评分器 ↗'));
+  put('dataset',t('Dataset ↗','数据集 ↗'));
+  put('quiz',t('Try a pair ↗','自己做一组 ↗'));
+  $('quiz').href = 'https://shizhen-yi.github.io/shizhen-yi/before-you-act/pairs.html?lang='+t('en','zh');
+  put('licenseLabel', t('MIT license','MIT 许可'));
+  put('definition', t('A pair earns one point only when both answers match. “Open” means nobody committed. Score changes count right-to-wrong and wrong-to-right only. See All for two different wrong answers.', '同组两题都对才得一分。“未定”表示没人承诺。判分变化只统计由对变错和由错变对。两次都判错但人选不同的情况，可在“全部”中查看。'));
+  put('about',t('16 fictional meetings, 8 pairs. Public labels for regression checks. Predictions stay in this page. Exported reports contain counts and case IDs only.', '16 段虚构会议，分为 8 组。公开答案用于回归测试。预测内容留在本页，评分报告只包含计数和编号。'));
+  $('filters').setAttribute('aria-label',t('Filter cases','筛选题目'));
+  $('detail').setAttribute('aria-label',t('Transcript and answer','发言与参考答案'));
+  scores();
+  listing();
+  detail();
+  message();
+}
+sample();
+</script>
+</body>
+</html>
