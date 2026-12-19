@@ -8,12 +8,32 @@ import sys
 from pathlib import Path
 
 TASK_WORDS = re.compile(r"[\u3400-\u9fff]|[^\W_\u3400-\u9fff]+")
+# Match the local phrase, so a "never" in a different clause cannot
+# suppress a first-person commitment. Share the rule with the timeline check.
+MODIFIERS = r"(?:(?:absolutely|certainly|definitely|really|simply|probably|still|personally|just|most)\s+){0,2}"
+NEGATIVE = (
+    rf"\s+{MODIFIERS}(?:not(?!\s+(?:only|just|merely)\b)|never|no\s+longer)\b"
+)
 ACCEPT = re.compile(
-    r"\bI(?:['’]ll| will(?! not\b)| accept| own| am taking|['’]m taking)\b|我来|我负责|我会|我接|交给我",
+    rf"\bI(?:['’]ll|\s+will)\b(?!{NEGATIVE})"
+    r"|\bI(?: accept| own| am taking|['’]m taking)\b"
+    r"|我来(?!不了|不及)|我负责|我会(?!不)|我接(?!不了)|交给我",
     re.I,
 )
 WITHDRAW = re.compile(
-    r"\b(withdraw|can['’]t|can ?not|won['’]t|will not|not me|drop|cancel(?:led|ed)?)\b|不接|撤回|取消|不能接|我不能|接不了|我不会|我不负责",
+    rf"(?:\bwill|\bI['’]ll){NEGATIVE}"
+    r"|\b(withdraw|can['’]t|can ?not|won['’]t|not me|drop|cancel(?:led|ed)?)\b"
+    r"|\bI(?:\s+refuse|\s+decline|\s+retract)\b"
+    r"|\bI(?:\s+am|['’]m)\s+(?:not|never)\s+(?:going\s+to|taking|doing|accepting)\b"
+    r"|\bI\s+(?:do\s+not|don['’]t)\s+(?:accept|agree\s+to|intend\s+to)\b"
+    r"|我拒绝|我不打算|我没法|我无法|我不接受|我不同意接手"
+    r"|不接|撤回|取消|不能接|我不能|接不了|我不会|我不负责|我来不了|我来不及|我绝不|我不再",
+    re.I,
+)
+CANCELLATION_TASK = re.compile(r"\b(?:cancel\w*|withdraw\w*)\b|取消|撤回", re.I)
+KEEP_ACTION = re.compile(
+    rf"(?:(?:\bwill|\bI['’]ll){NEGATIVE}|\bwon['’]t)\s+(?:cancel|withdraw)\b"
+    r"|(?:我)?(?:不会|绝不|不再|不)(?:取消|撤回)",
     re.I,
 )
 PROPOSE = re.compile(
@@ -35,6 +55,13 @@ REPORTED_SPEECH = re.compile(
 ABILITY = re.compile(r"\bI can\b(?!['’]t\b| not\b)|我可以|我能", re.I)
 
 
+def withdrawal_signal(task, text):
+    """Do not read a promise to keep a plan as cancelling a separate task."""
+    if not CANCELLATION_TASK.search(task):
+        text = KEEP_ACTION.sub(" ", text)
+    return bool(WITHDRAW.search(text))
+
+
 def wording_cautions(text):
     """Point to ambiguous phrasing without deciding intent."""
     if REPORTED_SPEECH.search(text) and (ACCEPT.search(text) or ABILITY.search(text)):
@@ -47,7 +74,7 @@ def wording_cautions(text):
         yield "ability_possible"
 
 
-def commitment_cautions(turns, answer):
+def commitment_cautions(task, turns, answer):
     """Read the claimed owner's lines in transcript order, even for reversed IDs."""
     ids = set(answer["evidence"])
     findings = []
@@ -60,7 +87,7 @@ def commitment_cautions(turns, answer):
         signals = list(wording_cautions(text))
         if cited:
             findings.extend({"code": code, "evidence": [key]} for code in signals)
-        if WITHDRAW.search(text):
+        if withdrawal_signal(task, text):
             # Even a single turn can start with "I'll" and end in a refusal.
             withdrawal = {
                 "code": "cited_withdrawal" if cited else "uncited_withdrawal",
@@ -123,7 +150,7 @@ def inspect(doc):
             "task_overlap": round(overlap, 3),
             "mentions_task": overlap >= 0.35,
             "acceptance_signal": bool(ACCEPT.search(text)),
-            "withdrawal_signal": bool(WITHDRAW.search(text)),
+            "withdrawal_signal": withdrawal_signal(task, text),
             "proposal_signal": bool(PROPOSE.search(text)),
             "due_phrase": due.group(0).strip() if due else None,
         }
@@ -139,7 +166,7 @@ def inspect(doc):
 
 
 def check(doc, answer):
-    _, turns = validate(doc)
+    task, turns = validate(doc)
     if not isinstance(answer, dict) or set(answer) != {
         "decision",
         "owner",
@@ -185,7 +212,7 @@ def check(doc, answer):
     if answer["decision"] != "committed" and answer["due"] is not None:
         return {"ok": False, "error": "pending or cancelled must have null due"}
     cautions = (
-        commitment_cautions(turns, answer)
+        commitment_cautions(task, turns, answer)
         if answer["decision"] == "committed"
         else []
     )

@@ -2,7 +2,7 @@
 name: meeting-ownership
 description: Determine who explicitly accepted one meeting action, track handoffs and changed deadlines, and cite the original turns. Use for meeting follow-ups and action item audits. 会议责任归属、改期、撤回与行动项复核。
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Meeting ownership
@@ -39,6 +39,8 @@ python3 scripts/owner.py examples/reported.json --check examples/misassigned.jso
 Expect exit **3**. `ok` refers only to structure and citation locations. The `cautions` list points to `reported_speech_possible` on q1 and `cited_withdrawal` on q2. Keep this task pending and ask Jo directly. Check the full transcript even if no warnings appear.
 
 - For a proposed commitment, review the named speaker's cited quotes, conditions, suggestions and ability statements. “I can” alone no longer sets `acceptance_signal`.
+- Check what the negative refers to. “I will no longer send it” is a refusal. “I will send it and won't cancel the meeting” keeps the promise to send. If the action itself is cancellation, read that refusal against the cancellation request.
+- A citation can be accurate and out of date. Run `python3 scripts/owner.py examples/changed.json --check examples/first-only.json --fail-on-caution`. Expect exit 3 and `uncited_withdrawal` on b2. Ask who took over.
 - Read withdrawals in transcript order. The latest refusal by that speaker can also appear as `uncited_withdrawal` if the proposal omits it. A later cited first-person acceptance without those warning cues can clear the refusal alert. Confirm both lines refer to the same action.
 - This is a wording check. It may flag unrelated remarks or miss paraphrases. Add `--fail-on-caution` to `--check` to stop on warnings. Without that flag, structurally valid proposals exit 0 even with warnings. No exit code establishes consent.
 

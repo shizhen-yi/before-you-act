@@ -1,0 +1,21 @@
+{
+  "type": "M",
+  "task": "send the brief",
+  "turns": [
+    {
+      "id": "b1",
+      "speaker": "Sam",
+      "text": "I will send the brief on Friday."
+    },
+    {
+      "id": "b2",
+      "speaker": "Sam",
+      "text": "The handoff changed. I will no longer send the brief."
+    },
+    {
+      "id": "b3",
+      "speaker": "Jo",
+      "text": "I can help on Friday."
+    }
+  ]
+}

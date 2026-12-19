@@ -55,9 +55,26 @@ python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examp
 
 **Expect exit 3.** The citations line up (`ok: true`). The first line quotes Jo, and Mina declines in the second. Leave the owner open and ask Jo to confirm. The optional flag stops on wording cautions, including possible conditions, suggestions, ability statements and missed withdrawals. Without it a valid structure exits 0. Always check the transcript for consent.
 
+### The quote is real. Is the promise still current?
+
+> **b1 · Sam**　I will send the brief on Friday.
+>
+> **b2 · Sam**　The handoff changed. I will no longer send the brief.
+>
+> **b3 · Jo**　I can help on Friday.
+
+The [draft](skills/meeting-ownership/examples/first-only.json) cites only b1. Check it against the [whole exchange](skills/meeting-ownership/examples/changed.json).
+
+```sh
+python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examples/changed.json \
+  --check skills/meeting-ownership/examples/first-only.json --fail-on-caution
+```
+
+Expect exit **3** and `uncited_withdrawal` pointing to b2. The original quote still exists. Sam has stepped back and Jo has offered help. Leave the owner open until someone accepts the handoff.
+
 ## Check the evidence
 
-The scores below describe the original study with Meeting Ownership 1.0.0. [Version 1.1.0 has separate regression tests](tests/test_cautions.py).
+The scores below describe the original study with Meeting Ownership 1.0.0. [Version 1.1.1 has separate regression tests](tests/test_cautions.py).
 
 The same model scored **24/24 in both arms** on a fresh set. Both scored **17/24** on an earlier set with flawed references. No accuracy gain was observed. Across the two sets the filter kept ten restricted records out of the model input. A separate counterexample shows how a nomination can still pass a citation check. [Review the results and limits](eval/RESULTS.md)
 
