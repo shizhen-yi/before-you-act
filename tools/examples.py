@@ -52,7 +52,19 @@ def snapshots():
         probes.append(dict(owner=who, day=day, ok=result["ok"]))
     if [x["ok"] for x in probes] != [False, False, True]:
         raise ValueError("Unexpected checker results")
-    return dict(lookups=lookups, turns=meeting["turns"], states=states, probes=probes)
+    report = example("meeting-ownership", "reported")
+    draft = example("meeting-ownership", "misassigned")
+    check = owner.check(report, draft)
+    expected = [
+        {"code": "reported_speech_possible", "evidence": ["q1"]},
+        {"code": "cited_withdrawal", "evidence": ["q2"]},
+    ]
+    if not check["ok"] or check.get("cautions") != expected:
+        raise ValueError("Unexpected wording cautions")
+    return dict(
+        lookups=lookups, turns=meeting["turns"], states=states, probes=probes,
+        caution=dict(draft=draft, result=check),
+    )
 
 
 if __name__ == "__main__":

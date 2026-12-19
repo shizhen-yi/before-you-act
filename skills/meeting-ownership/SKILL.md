@@ -2,7 +2,7 @@
 name: meeting-ownership
 description: Determine who explicitly accepted one meeting action, track handoffs and changed deadlines, and cite the original turns. Use for meeting follow-ups and action item audits. 会议责任归属、改期、撤回与行动项复核。
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Meeting ownership
@@ -27,5 +27,19 @@ python3 scripts/owner.py examples/demo.json --check examples/proposed.json
 ```
 
 The first command highlights wording and retains the full timeline. Cues can miss paraphrases, split dates or misread negation. Check the original. The second checks the structure of a [proposed answer](examples/proposed.json), unique citations, whether the owner spoke on a cited line and whether a quoted deadline occurs there. An unrelated remark or a refusal can still pass those structural tests. Read the meaning before acting.
+
+### Try a misleading citation
+
+Read [two lines](examples/reported.json). Mina quotes Jo and then declines. A [mistaken assignment](examples/misassigned.json) cites both lines and assigns Friday to Mina.
+
+```sh
+python3 scripts/owner.py examples/reported.json --check examples/misassigned.json --fail-on-caution
+```
+
+Expect exit **3**. `ok` refers only to structure and citation locations. The `cautions` list points to `reported_speech_possible` on q1 and `cited_withdrawal` on q2. Keep this task pending and ask Jo directly. Check the full transcript even if no warnings appear.
+
+- For a proposed commitment, review the named speaker's cited quotes, conditions, suggestions and ability statements. “I can” alone no longer sets `acceptance_signal`.
+- Read withdrawals in transcript order. The latest refusal by that speaker can also appear as `uncited_withdrawal` if the proposal omits it. A later cited first-person acceptance without those warning cues can clear the refusal alert. Confirm both lines refer to the same action.
+- This is a wording check. It may flag unrelated remarks or miss paraphrases. Add `--fail-on-caution` to `--check` to stop on warnings. Without that flag, structurally valid proposals exit 0 even with warnings. No exit code establishes consent.
 
 Use `committed`, `pending` or `cancelled`. Only a commitment can carry an owner or due phrase. Invalid input or an invalid proposal exits 2.

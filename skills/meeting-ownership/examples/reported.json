@@ -1,0 +1,16 @@
+{
+  "type": "M",
+  "task": "send the meeting notes",
+  "turns": [
+    {
+      "id": "q1",
+      "speaker": "Mina",
+      "text": "Jo said, “I’ll send the meeting notes Friday.”"
+    },
+    {
+      "id": "q2",
+      "speaker": "Mina",
+      "text": "I can’t take this one."
+    }
+  ]
+}

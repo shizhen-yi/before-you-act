@@ -40,7 +40,24 @@ python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examp
 
 以上为译文。只引第 5 句会丢掉任务，只引第 4 句会留下过时的日期。[查看最后的判断](skills/meeting-ownership/examples/proposed.json)。两个脚本都不会派单或发消息。
 
+### [谁答应周五发纪要？](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?lang=zh#caution)
+
+> **q1 · Mina**　Jo 说过，“我周五发会议纪要。”
+>
+> **q2 · Mina**　这件事我接不了。
+
+这是两句英文原话的译文。[纪要草稿](skills/meeting-ownership/examples/misassigned.json)把周五发纪要的任务派给了 Mina。她的名字和日期都找得到，她本人答应了吗？
+
+```sh
+python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examples/reported.json \
+  --check skills/meeting-ownership/examples/misassigned.json --fail-on-caution
+```
+
+**预期退出码为 3。** `ok: true` 只说明格式和引用位置通过检查。第一句是转述，第二句是拒绝。负责人应留空，找 Jo 本人确认。加上 `--fail-on-caution`，脚本遇到疑似转述、附带条件、提名、能力描述或遗漏撤回等提醒时会停下。不加这个参数，结构检查通过就返回 0。有没有提醒都要核对原话。
+
 ## 本地复核
+
+下方是会议责任归属 1.0.0 的原始盲测成绩。1.1.0 的提醒另有[回归测试](tests/test_cautions.py)。
 
 同一模型，有无 Skill 两组在新一套盲测中都答对了 **24/24**。第一套存在参考答案错误，两组原始分均为 **17/24**。没有测出准确率优势。两套题合计，受限记录进入模型输入的数量从 10 条降到 0 条。另一个反例也值得看，提名别人的人可能通过脚本的引用检查。[查看逐题证据和局限](eval/RESULTS.md)
 

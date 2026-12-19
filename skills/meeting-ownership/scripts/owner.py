@@ -9,15 +9,15 @@ from pathlib import Path
 
 TASK_WORDS = re.compile(r"[\u3400-\u9fff]|[^\W_\u3400-\u9fff]+")
 ACCEPT = re.compile(
-    r"\bI(?:['’]ll| will| can| accept| own| am taking|['’]m taking)\b|我来|我负责|我会|我接|交给我",
+    r"\bI(?:['’]ll| will(?! not\b)| accept| own| am taking|['’]m taking)\b|我来|我负责|我会|我接|交给我",
     re.I,
 )
 WITHDRAW = re.compile(
-    r"\b(withdraw|can['’]t take|cannot take|not me|drop|cancel(?:led|ed)?)\b|不接|撤回|取消|不能接|接不了",
+    r"\b(withdraw|can['’]t|can ?not|won['’]t|will not|not me|drop|cancel(?:led|ed)?)\b|不接|撤回|取消|不能接|我不能|接不了|我不会|我不负责",
     re.I,
 )
 PROPOSE = re.compile(
-    r"\b(should|could|maybe|can .* take|nominate|suggest)\b|建议|可以让|提议|要不", re.I
+    r"\b(should|could|maybe|can [^.!?]{1,60} take|nominate|suggest)\b|建议|可以让|提议|要不", re.I
 )
 CONDITION = re.compile(
     r"\b(if|unless|provided|once|pending)\b|如果|除非|只要|前提|等到|才会", re.I
@@ -27,6 +27,50 @@ DATE_WORD = re.compile(
     r"|(?:本|下|这)?周[一二三四五六日天](?:上午|下午|中午|晚上)?|今天|明天|后天|\d{4}-\d{2}-\d{2}",
     re.I,
 )
+REPORTED_SPEECH = re.compile(
+    r"\b(?:said|says|told|reported|mentioned|according to)\b"
+    r"|(?:说|表示|转述|提到)(?=$|我|[\s，。！？：:、\"“”‘’])",
+    re.I,
+)
+ABILITY = re.compile(r"\bI can\b(?!['’]t\b| not\b)|我可以|我能", re.I)
+
+
+def wording_cautions(text):
+    """Point to ambiguous phrasing without deciding intent."""
+    if REPORTED_SPEECH.search(text) and (ACCEPT.search(text) or ABILITY.search(text)):
+        yield "reported_speech_possible"
+    if CONDITION.search(text):
+        yield "condition_to_verify"
+    if PROPOSE.search(text):
+        yield "proposal_possible"
+    if ABILITY.search(text):
+        yield "ability_possible"
+
+
+def commitment_cautions(turns, answer):
+    """Read the claimed owner's lines in transcript order, even for reversed IDs."""
+    ids = set(answer["evidence"])
+    findings = []
+    withdrawal = None
+    for turn in turns:
+        if turn["speaker"] != answer["owner"]:
+            continue
+        key, text = turn["id"], turn["text"]
+        cited = key in ids
+        signals = list(wording_cautions(text))
+        if cited:
+            findings.extend({"code": code, "evidence": [key]} for code in signals)
+        if WITHDRAW.search(text):
+            # Even a single turn can start with "I'll" and end in a refusal.
+            withdrawal = {
+                "code": "cited_withdrawal" if cited else "uncited_withdrawal",
+                "evidence": [key],
+            }
+        elif cited and ACCEPT.search(text) and not signals:
+            withdrawal = None
+    if withdrawal:
+        findings.append(withdrawal)
+    return findings
 
 
 def validate(doc):
@@ -71,20 +115,22 @@ def inspect(doc):
         }
         overlap = len(task_terms & words) / max(1, len(task_terms))
         due = DATE_WORD.search(text)
-        rows.append(
-            {
-                "id": t["id"],
-                "speaker": t["speaker"],
-                "text": text,
-                "conditional_signal": bool(CONDITION.search(text)),
-                "task_overlap": round(overlap, 3),
-                "mentions_task": overlap >= 0.35,
-                "acceptance_signal": bool(ACCEPT.search(text)),
-                "withdrawal_signal": bool(WITHDRAW.search(text)),
-                "proposal_signal": bool(PROPOSE.search(text)),
-                "due_phrase": due.group(0).strip() if due else None,
-            }
-        )
+        row = {
+            "id": t["id"],
+            "speaker": t["speaker"],
+            "text": text,
+            "conditional_signal": bool(CONDITION.search(text)),
+            "task_overlap": round(overlap, 3),
+            "mentions_task": overlap >= 0.35,
+            "acceptance_signal": bool(ACCEPT.search(text)),
+            "withdrawal_signal": bool(WITHDRAW.search(text)),
+            "proposal_signal": bool(PROPOSE.search(text)),
+            "due_phrase": due.group(0).strip() if due else None,
+        }
+        cautions = [{"code": code} for code in wording_cautions(text)]
+        if cautions:
+            row["cautions"] = cautions
+        rows.append(row)
     return {
         "task": task,
         "turns": rows,
@@ -93,7 +139,7 @@ def inspect(doc):
 
 
 def check(doc, answer):
-    task, turns = validate(doc)
+    _, turns = validate(doc)
     if not isinstance(answer, dict) or set(answer) != {
         "decision",
         "owner",
@@ -138,11 +184,19 @@ def check(doc, answer):
         return {"ok": False, "error": "pending or cancelled must have null owner"}
     if answer["decision"] != "committed" and answer["due"] is not None:
         return {"ok": False, "error": "pending or cancelled must have null due"}
-    return {
+    cautions = (
+        commitment_cautions(turns, answer)
+        if answer["decision"] == "committed"
+        else []
+    )
+    result = {
         "ok": True,
         "checked": "structure and citation locations only",
         "cited": cited,
     }
+    if cautions:
+        result["cautions"] = cautions
+    return result
 
 
 def unique_fields(pairs):
@@ -156,7 +210,13 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("input", type=Path)
     p.add_argument("--check", type=Path, help="validate a proposed answer JSON")
+    p.add_argument(
+        "--fail-on-caution", action="store_true",
+        help="with --check, exit 3 if wording needs a second look",
+    )
     args = p.parse_args(argv)
+    if args.fail_on_caution and not args.check:
+        p.error("--fail-on-caution requires --check")
     try:
         doc = json.loads(
             args.input.read_text(encoding="utf-8"), object_pairs_hook=unique_fields
@@ -169,7 +229,9 @@ def main(argv=None):
         else:
             result = inspect(doc)
         print(json.dumps(result, ensure_ascii=False, indent=2))
-        return 0 if result.get("ok", True) else 2
+        if not result.get("ok", True):
+            return 2
+        return 3 if args.fail_on_caution and result.get("cautions") else 0
     except (OSError, ValueError, RecursionError):
         print("invalid transcript or proposal", file=sys.stderr)
         return 2

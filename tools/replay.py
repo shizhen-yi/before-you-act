@@ -5,10 +5,13 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "eval" / "data"
 sys.path.insert(0, str(ROOT / "eval"))
+import prompts
 from prompts import help_case, prompt
 from score import grade
 
@@ -24,8 +27,29 @@ def sha(data):
 def verify():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
-    for file, digest in load("freeze").items():
-        assert sha((ROOT / file).read_bytes()) == digest, file
+    archive = ROOT / "eval" / "meeting-ownership-1.0.0.zip"
+    expected = "fa43a9f5b016977d03099659d25164604cc2e90ced50cb8cfe769f96ff299a0b"
+    assert sha(archive.read_bytes()) == expected, archive
+    # Both studies ran with v1.0.0. Recreate only their pinned skill files.
+    prefix = "skills/meeting-ownership/"
+    with tempfile.TemporaryDirectory() as tmp, ZipFile(archive) as original:
+        root = Path(tmp).resolve()
+        for file, digest in load("freeze").items():
+            if file.startswith(prefix):
+                data = original.read(file[len(prefix):])
+            else:
+                data = (ROOT / file).read_bytes()
+            assert sha(data) == digest, file
+            if file.startswith("skills/"):
+                target = (root / file).resolve()
+                assert target.is_relative_to(root / "skills"), file
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+        with patch.object(prompts, "SKILLS", root / "skills"):
+            return verify_study()
+
+
+def verify_study():
     questions, answers = load("questions"), load("masked")
     grades = grade(answers, load("gold"))
     assert grades == load("grades"), "Grades changed"

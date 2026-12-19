@@ -2,6 +2,10 @@
 
 [English guide](../README.md) · [中文说明](../README.zh-CN.md) · [Protocol](protocol.md) · [Exact contract](task.md)
 
+**Replay uses the original helpers.** Both studies used Meeting Ownership 1.0.0. The [archived ZIP](meeting-ownership-1.0.0.zip) preserves that release. `tools/replay.py` checks its hash and each frozen file, then rebuilds the original prompts in a temporary directory. The newer cautions are covered by [separate tests](../tests/test_cautions.py). Their effect on model accuracy has not been measured.
+
+**复测使用当时的版本。** 两次盲测都使用会议责任归属 1.0.0。回放会核对原压缩包和每份冻结文件，再在临时目录重建提示词。新版提醒只做了独立规则测试，未用新版重跑模型。
+
 **No accuracy lead in either run.** The measurable difference was which records reached the model. The local filter kept ten restricted records out of the assisted user prompts across both sets. A citation checker caught broken references but also accepted a plausible, wrong attribution.
 
 **两套盲测均打平。** 原题库存在参考答案错误，保留原分。重新出题后，两组都是 24/24。这次能验证的收益是减少模型接触的受限材料，以及在会议结论交付前定位部分引用错误。没有证据证明 Skill 提高了答题准确率。

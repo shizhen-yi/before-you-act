@@ -40,7 +40,24 @@ Run the second command without `--check` and its argument to see the [timeline](
 
 Line 5 alone loses the action. Line 4 alone leaves the wrong date. [See the proposed answer](skills/meeting-ownership/examples/proposed.json). Neither helper creates tasks or sends messages.
 
+### [Who promised to send the notes on Friday?](https://shizhen-yi.github.io/shizhen-yi/before-you-act/#caution)
+
+> **q1 · Mina**　Jo said, “I’ll send the meeting notes Friday.”
+>
+> **q2 · Mina**　I can’t take this one.
+
+Try a [draft that assigns Friday to Mina](skills/meeting-ownership/examples/misassigned.json). Her name and the day both appear in the transcript. Did she agree?
+
+```sh
+python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examples/reported.json \
+  --check skills/meeting-ownership/examples/misassigned.json --fail-on-caution
+```
+
+**Expect exit 3.** The citations line up (`ok: true`). The first line quotes Jo, and Mina declines in the second. Leave the owner open and ask Jo to confirm. The optional flag stops on wording cautions, including possible conditions, suggestions, ability statements and missed withdrawals. Without it a valid structure exits 0. Always check the transcript for consent.
+
 ## Check the evidence
+
+The scores below describe the original study with Meeting Ownership 1.0.0. [Version 1.1.0 has separate regression tests](tests/test_cautions.py).
 
 The same model scored **24/24 in both arms** on a fresh set. Both scored **17/24** on an earlier set with flawed references. No accuracy gain was observed. Across the two sets the filter kept ten restricted records out of the model input. A separate counterexample shows how a nomination can still pass a citation check. [Review the results and limits](eval/RESULTS.md)
 
