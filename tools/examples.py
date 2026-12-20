@@ -61,6 +61,20 @@ def snapshots():
     ]
     if not check["ok"] or check.get("cautions") != expected:
         raise ValueError("Unexpected wording cautions")
+    revised = example("meeting-ownership", "revised")
+    if (revised["turns"][:-1] != meeting["turns"][:-1]
+            or dict(revised["turns"][-1], text=meeting["turns"][-1]["text"]) != meeting["turns"][-1]):
+        raise ValueError("Only the wording of the final turn may change")
+    deadlines = deadline_checks(meeting)
+    alternate = deadline_checks(revised)
+    return dict(
+        deadlines=deadlines, revision=dict(turn=revised["turns"][-1], deadlines=alternate),
+        lookups=lookups, turns=meeting["turns"], states=states, probes=probes,
+        caution=dict(draft=draft, result=check),
+    )
+
+
+def deadline_checks(transcript):
     deadlines = []
     for file, warnings in [
         ("stale-due", [{"code": "due_replaced", "evidence": ["m5"]}]),
@@ -68,15 +82,11 @@ def snapshots():
         ("proposed", []),
     ]:
         claim = example("meeting-ownership", file)
-        result = owner.check(meeting, claim)
+        result = owner.check(transcript, claim)
         if not result["ok"] or result.get("cautions", []) != warnings:
             raise ValueError(f"Unexpected deadline check for {file}")
         deadlines.append(dict(draft=claim, result=result))
-    return dict(
-        deadlines=deadlines,
-        lookups=lookups, turns=meeting["turns"], states=states, probes=probes,
-        caution=dict(draft=draft, result=check),
-    )
+    return deadlines
 
 
 if __name__ == "__main__":

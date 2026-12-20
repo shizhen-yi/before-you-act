@@ -2,7 +2,7 @@
 name: meeting-ownership
 description: Determine who explicitly accepted one meeting action, track handoffs and changed deadlines, and cite the original turns. Use for meeting follow-ups and action item audits. 会议责任归属、改期、撤回与行动项复核。
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Meeting ownership
@@ -38,6 +38,8 @@ python3 scripts/owner.py examples/demo.json --check examples/other-due.json --fa
 Both commands exit 3. Without the flag, the same warnings appear with exit 0. Neither command edits the draft.
 
 - `due_replaced` points to m5. Check for a later correction by the same owner even if the draft omits that turn. The helper recognizes some explicit pairs such as “Monday instead of Friday” and “周五改到周一”, plus cancellations like “周五作废”. It can miss indirect changes or confuse two tasks. It never converts relative dates to calendar dates.
+- Run the first command again with `examples/revised.json` in place of `examples/demo.json`. Mina now says only “The deadline moved to Monday.” The checker still flags the stale Friday in m4 and points to m5, even if the draft only cites m4. A later explicit return to Friday can clear the warning. Look for one action, one speaker and one new day. Ambiguous dates and paraphrases may be missed.
+- `due_change_requested` means the owner asked to move the date. For example, “Please move my deadline to Wednesday” leaves the change open. Confirm the date with the people involved before using either deadline.
 - `due_only_other_speaker` points to m2. Only Jo mentions Thursday in the cited turns. A valid relay can also trigger this warning. Look for the owner's own words before carrying a date across a handoff.
 - Compare `examples/proposed.json`. Keep both m4 for the handoff and m5 for Monday. With no warning this example exits 0. Confirm the action in context even when the check is quiet.
 

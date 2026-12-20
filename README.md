@@ -51,7 +51,9 @@ python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examp
   --check skills/meeting-ownership/examples/stale-due.json --fail-on-caution
 ```
 
-**Expect exit 3.** Both citations are real. `due_replaced` points to m5, where Mina moves the deadline to Monday. Try `other-due.json` and the checker points to m2. Of the two speakers cited, only Jo mentions Thursday. Try `proposed.json` for Monday and the command exits 0. The draft stays untouched. Read the lines before recording the commitment.
+**Expect exit 3.** Both citations are real. `due_replaced` points to m5, where Mina moves the deadline to Monday. Try `other-due.json` and the checker points to m2. Of the two speakers cited, only Jo mentions Thursday. Try `proposed.json` for Monday and the command exits 0.
+
+[What if Mina just says “The deadline moved to Monday”?](https://shizhen-yi.github.io/shizhen-yi/before-you-act/#revision) Replace `demo.json` with `revised.json` in the command above. Even though she never repeats Friday, 1.2.1 flags m5 for review and leaves your draft untouched.
 
 ### [Who promised to send the notes on Friday?](https://shizhen-yi.github.io/shizhen-yi/before-you-act/#caution)
 
@@ -87,7 +89,7 @@ Expect exit **3** and `uncited_withdrawal` pointing to b2. The original quote st
 
 ## Check the evidence
 
-The scores below describe the original study with Meeting Ownership 1.0.0. [Version 1.1.1 has separate regression tests](tests/test_cautions.py). See also the [deadline checks for 1.2.0](tests/test_deadlines.py).
+The scores below describe the original study with Meeting Ownership 1.0.0. [Version 1.1.1 has separate regression tests](tests/test_cautions.py). See also the [deadline checks for 1.2.0 and 1.2.1](tests/test_deadlines.py).
 
 The same model scored **24/24 in both arms** on a fresh set. Both scored **17/24** on an earlier set with flawed references. No accuracy gain was observed. Across the two sets the filter kept ten restricted records out of the model input. A separate counterexample shows how a nomination can still pass a citation check. [Review the results and limits](eval/RESULTS.md)
 

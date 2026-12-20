@@ -132,7 +132,81 @@ def date_changes(text, dates):
             yield left, right
 
 
-def due_cautions(turns, answer):
+# In a later turn the speaker may give only the replacement date. Restrict
+# such edits to a single distinct day and an explicit change to this action.
+EDIT_VERB = r"(?:moved|changed|shifted|pushed|postponed|rescheduled|delayed)"
+EDIT_NOW = r"(?:moving|changing|shifting|pushing|postponing|rescheduling|delaying)"
+EDIT_PREFIX = re.compile(
+    rf"(?:(?:(?:I|we)(?:['’]ve| have)? )?{EDIT_VERB}|(?:I(?: am|['’]m)|we(?: are|['’]re)) {EDIT_NOW})"
+    r"(?: (?P<object>(?!back (?:to|until|for)\b).{1,60}?))?"
+    r"(?: back)? (?:to|for|until)"
+    rf"|(?P<subject>.{{1,60}}?) (?:(?:has been|was|is|got) )?{EDIT_VERB}(?: back)? (?:to|for|until)"
+    r"|(?P<updated>.{1,60}?) is now"
+    r"|(?:(?:我|我们)(?:已|已经)?把)?(?P<topic>.{0,32}?)(?:已|已经)?"
+    r"(?:改期|改|延|延期|调整|推迟|延后|提前|变更)(?:到|至|为|成|回)",
+    re.I,
+)
+NEW_DEADLINE = re.compile(
+    r"(?:the )?(?:new|revised|updated) (?:due date|deadline|date)(?: is)?"
+    r"|(?:新的?|最新的?|更新后的?)(?:截止日期|截止日|期限|截止时间)(?:是|为)?", re.I
+)
+DATE_SUBJECT = re.compile(
+    r"(?:(?:the|our|this|that|its|my) )?(?:deadline|due date|date|task)|it|this|that"
+    r"|(?:这项任务的?)?(?:截止(?:日(?:期)?|时间)?|日期|时间|期限)|它|这件事", re.I
+)
+REQUEST_EDIT = re.compile(
+    r"please (?:move|shift|change|reschedule|postpone) (?:my|the|our) (?:deadline|due date) to"
+    r"|请(?:把|将)?(?:我的)?(?:截止时间|日期|截止日(?:期)?)?(?:改|推迟|延)(?:到|至|为)", re.I
+)
+RECOMMIT = re.compile(r"I(?:['’]ll| will) (\w+) (?:it|them|this|that)", re.I)
+
+
+def restates_action(task, before, after):
+    """Require both a change cue and a renewed promise about the same action."""
+    if re.fullmatch(r"(?:延期|改期|调整)后[，,]?\s*我(?:会|将)(?:在|于)?", before):
+        return len(after) >= 2 and after[:2] in task
+    parts = re.split(r"[.!;,:]", before)
+    action = RECOMMIT.fullmatch(parts[-1].strip())
+    if not action or not re.search(r"\b" + re.escape(action[1]) + r"\b", task, re.I):
+        return False
+    return bool(re.fullmatch(r"I (?:need|have) to (?:reschedule|postpone)", parts[0], re.I)
+                or re.match(r"\s+after all[.!]?\s*$", after, re.I))
+
+
+def later_deadline(task, text, dates):
+    """Return (day, is_request) only for an explicit edit or request."""
+    if (not dates or NEGATED_MOVE.search(text) or WITHDRAW.search(text)
+            or "?" in text or "？" in text):
+        return None
+    day = day_key(dates[0].group())
+    if any(day_key(d.group()) != day for d in dates[1:]):
+        return None
+    before = text[:dates[0].start()].strip(" \t:：,，")
+    before = re.sub(r"^(?:actually|correction|no|不|不对|更正|纠正一下)[,，:：]\s*", "", before, flags=re.I)
+    if REQUEST_EDIT.fullmatch(before):
+        return day, True
+    if NEW_DEADLINE.fullmatch(before) or restates_action(task, before, text[dates[0].end():]):
+        return day, False
+    match = EDIT_PREFIX.fullmatch(before)
+    if not match:
+        return None
+    subject = next((part for part in match.groups() if part), "")
+    if not subject or DATE_SUBJECT.fullmatch(subject):
+        return day, False
+    # A named item must occur in the requested task. Do not carry over a
+    # rescheduled interview, for example, to a draft about a different item.
+    item = re.sub(r"^(?:the|our|this) ", "", subject.casefold())
+    item = re.sub(r"(?: due date| deadline|的截止日期|的截止时间)$", "", item)
+    if len(item) < 2:
+        return None
+    if re.search(r"[\u3400-\u9fff]", item):
+        related = item in task.casefold()
+    else:
+        related = re.search(r"\b" + re.escape(item) + r"\b", task.casefold())
+    return (day, False) if related else None
+
+
+def due_cautions(task, turns, answer):
     due = answer["due"]
     if not due:
         return []
@@ -144,6 +218,8 @@ def due_cautions(turns, answer):
         return []
     wanted = day_key(due)
     replaced = None
+    requested = None
+    previously_cited = False
     for turn in turns:
         text = turn["text"]
         if turn["speaker"] != speaker or any(wording_cautions(text)) or REPORTED_SPEECH.search(text):
@@ -152,16 +228,32 @@ def due_cautions(turns, answer):
         changed = False
         for old, new in date_changes(text, dates):
             changed = True
-            if old == wanted:
-                replaced = turn["id"]
-            elif new == wanted:
-                replaced = None
+            if old == wanted or new == wanted:
+                replaced = turn["id"] if old == wanted else None
+                requested = None
+        cited_day = turn["id"] in ids and any(day_key(d.group()) == wanted for d in dates)
+        if (previously_cited or cited_day) and not changed:
+            revision = later_deadline(task, text, dates)
+            if revision is not None:
+                day, is_request = revision
+                if is_request:
+                    # Neither an old date nor a requested new one is confirmed by the request.
+                    if cited_day or day != wanted:
+                        requested = turn["id"]
+                else:
+                    requested = None
+                    replaced = None if day == wanted else turn["id"]
+        previously_cited = previously_cited or cited_day
         # A direct, cited return to the original day can supersede an earlier edit.
         if (not changed and len(dates) == 1 and turn["id"] in ids and day_key(dates[0].group()) == wanted
                 and ACCEPT.search(text) and not WITHDRAW.search(text)
                 and not text.rstrip().endswith(("?", "？"))):
-            replaced = None
-    return [{"code": "due_replaced", "evidence": [replaced]}] if replaced else []
+            requested = replaced = None
+    if replaced:
+        return [{"code": "due_replaced", "evidence": [replaced]}]
+    if requested:
+        return [{"code": "due_change_requested", "evidence": [requested]}]
+    return []
 
 
 def commitment_cautions(task, turns, answer):
@@ -187,7 +279,7 @@ def commitment_cautions(task, turns, answer):
             withdrawal = None
     if withdrawal:
         findings.append(withdrawal)
-    findings.extend(due_cautions(turns, answer))
+    findings.extend(due_cautions(task, turns, answer))
     return findings
 
 

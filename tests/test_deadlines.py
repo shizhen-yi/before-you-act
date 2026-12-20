@@ -125,3 +125,148 @@ class DeadlineCheck(unittest.TestCase):
     def test_copied_from_both_speakers(self):
         args = draft("tomorrow", ("Kai", "How about tomorrow?"), ("Lee", "I'll send it tomorrow."))
         self.assertNotIn("cautions", check(*args))
+
+
+class LaterDeadline(unittest.TestCase):
+    def test_correction_without_repeating_the_old_day(self):
+        for line in [
+            "The deadline moved to Wednesday. I'll send it Wednesday.",
+            "I’ve moved the map to Wednesday.",
+            "We rescheduled it for Wednesday.",
+            "New deadline: Wednesday.",
+            "Moved to Wednesday.",
+            "The due date is now Wednesday.",
+        ]:
+            for ids in [["1"], ["2", "1"]]:
+                with self.subTest(line=line, ids=ids):
+                    doc, claim = draft("Monday", ("Lee", "I'll send the map Monday."),
+                                       ("Lee", line), ids=ids)
+                    self.assertEqual(check(doc, claim).get("cautions"),
+                                     [dict(code="due_replaced", evidence=["2"])])
+                    current = dict(claim, due="Wednesday", evidence=["1", "2"])
+                    self.assertNotIn("cautions", check(doc, current))
+
+    def test_same_speaker_and_action_in_chinese(self):
+        for line in [
+            "地图延期到周四，我会周四提交。",
+            "我把地图改到周四。",
+            "改期至周四。",
+            "截止日期调整为周四。",
+        ]:
+            with self.subTest(line=line):
+                doc, claim = draft("周二", ("Lee", "我周二提交地图。"), ("Lee", line), ids=["1"])
+                doc["task"] = "提交地图"
+                self.assertEqual(check(doc, claim).get("cautions"),
+                                 [dict(code="due_replaced", evidence=["2"])])
+
+    def test_other_task_speaker_or_tentative_date(self):
+        for speaker, line in [
+            ("Kai", "The deadline moved to Wednesday."),
+            ("Lee", "The walkthrough moved to Wednesday."),
+            ("Lee", "I moved the workshop to Wednesday."),
+            ("Lee", "If I get a reply, I'll move the deadline to Wednesday."),
+            ("Lee", "The deadline moved to Wednesday, if the site is open."),
+            ("Lee", "Has the deadline moved to Wednesday?"),
+            ("Lee", "It hasn't moved to Wednesday."),
+            ("Lee", "The deadline might move to Wednesday."),
+            ("Lee", "Kai said the deadline moved to Wednesday."),
+            ("Lee", "The deadline moved to Wednesday or Thursday."),
+            ("Lee", "We'll be working from Wednesday to Friday."),
+            ("Lee", "会议推迟到周三。"),
+            ("Lee", "截止时间没有改到周三。"),
+            ("Lee", "改期到周三可以吗？"),
+            ("Lee", "改期到周三或周四。"),
+            ("Lee", "截止日期可能改到周三。"),
+        ]:
+            with self.subTest(line=line):
+                doc, claim = draft("Monday", ("Lee", "I'll send the map Monday."),
+                                   (speaker, line), ids=["1"])
+                self.assertNotIn("cautions", check(doc, claim))
+
+    def test_order_and_a_return_to_the_initial_day(self):
+        original = ("Lee", "I’ll send it by Monday.")
+        later = ("Lee", "The deadline moved to Friday.")
+        restored = ("Lee", "It moved back to Monday.")
+        for turns, ids in [
+            ((later, original), ["2"]),
+            ((original, later, restored), ["1"]),
+            ((original, later, restored), ["3", "1"]),
+        ]:
+            with self.subTest(turns=turns, ids=ids):
+                self.assertNotIn("cautions", check(*draft("Monday", *turns, ids=ids)))
+        result = check(*draft("Friday", original, later, restored, ids=["2"]))
+        self.assertEqual(result.get("cautions"), [dict(code="due_replaced", evidence=["3"])])
+
+    def test_only_revise_a_specific_day(self):
+        for date in ["next sprint", "end of the month"]:
+            doc, claim = draft(date, ("Lee", f"I'll deliver {date}."), ("Lee", "Moved to Friday."))
+            self.assertNotIn("cautions", check(doc, claim))
+
+    def test_a_request_is_not_a_confirmed_change(self):
+        for old, new, request in [
+            ("Tuesday", "Friday", "Please move my deadline to Friday."),
+            ("周二", "周五", "请把截止日期改到周五。"),
+        ]:
+            doc, claim = draft(old, ("Lee", "I'll send it " + old), ("Lee", request))
+            for due, ids in [(old, ["1"]), (new, ["2"]), (new, ["1", "2"])]:
+                with self.subTest(due=due, ids=ids):
+                    result = check(doc, dict(claim, due=due, evidence=ids))
+                    self.assertEqual(result.get("cautions"),
+                                     [{"code": "due_change_requested", "evidence": ["2"]}])
+            doc["turns"].append(dict(id="3", speaker="Lee", text="I'll send it " + old))
+            self.assertNotIn("cautions", check(doc, dict(claim, evidence=["1", "3"])))
+
+    def test_recommit_to_the_same_action(self):
+        for revision in [
+            "I am shifting the deadline to Tuesday.",
+            "I need to reschedule. I’ll send it Tuesday.",
+            "The client agreed. I'll send it Tuesday after all.",
+        ]:
+            with self.subTest(revision=revision):
+                args = draft("Friday", ("Lee", "I'll send it Friday."), ("Lee", revision))
+                self.assertEqual(check(*args).get("cautions"),
+                                 [dict(code="due_replaced", evidence=["2"])])
+        for other in ["I’ll print it Tuesday after all.",
+                      "I will send it Tuesday after all the approvals arrive."]:
+            args = draft("Friday", ("Lee", "I'll send it Friday."), ("Lee", other))
+            self.assertNotIn("cautions", check(*args))
+
+    def test_action_repeated_in_chinese(self):
+        for action, expected in [("审核", True), ("发布", False)]:
+            doc, claim = draft("明天", ("Lee", "明天审核。"), ("Lee", f"改期后我会在后天{action}。"))
+            doc["task"] = "审核设计图"
+            self.assertEqual(bool(check(doc, claim).get("cautions")), expected)
+
+    def test_intermediate_day_after_return(self):
+        lines = [("Lee", "I'll send the map by Friday."), ("Lee", "It moved to Saturday."),
+                 ("Lee", "I will send it Friday after all.")]
+        self.assertNotIn("cautions", check(*draft("Friday", *lines)))
+        result = check(*draft("Saturday", *lines))
+        self.assertEqual(result.get("cautions"), [dict(code="due_replaced", evidence=["3"])])
+
+    def test_same_draft_with_and_without_repeating_friday(self):
+        for name in ["demo", "revised"]:
+            for proposal, rc in [("stale-due", 3), ("proposed", 0)]:
+                with self.subTest(name=name, proposal=proposal):
+                    proc = subprocess.run(
+                        [sys.executable, "-B", "scripts/owner.py", f"examples/{name}.json",
+                         "--check", f"examples/{proposal}.json", "--fail-on-caution"],
+                        cwd=ROOT, capture_output=True,
+                    )
+                    self.assertEqual(proc.returncode, rc, proc.stderr)
+                    report = json.loads(proc.stdout)
+                    self.assertTrue(report["ok"])
+                    self.assertEqual(report.get("cautions", []),
+                                     [dict(code="due_replaced", evidence=["m5"])] if rc else [])
+
+    def test_correction_marker_before_a_return(self):
+        for first, line, final in [
+            ("周三", "截止日改到周五。", "不对，改回周三，最终是周三。"),
+            ("明天", "日期延期到后天。", "更正，日期改回明天。"),
+            ("Monday", "Moved to Tuesday.", "Actually, moved back to Monday."),
+            ("Monday", "Moved to Tuesday.", "Moved back to Monday."),
+        ]:
+            with self.subTest(final=final):
+                args = draft(first, ("Lee", "I’ll send it " + first),
+                             ("Lee", line), ("Lee", final), ids=["1", "2"])
+                self.assertNotIn("cautions", check(*args))
