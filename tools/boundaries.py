@@ -16,7 +16,7 @@ def examine(folder):
     rows = replay.load("masked")
     gold = replay.load("gold")
     blocked = seen = mistakes = checks = 0
-    with tempfile.TemporaryDirectory() as temp:
+    with replay.frozen_skills(), tempfile.TemporaryDirectory() as temp:
         for case, item in cases.items():
             if item["type"] == "M":
                 ref = gold[case]["answer"]

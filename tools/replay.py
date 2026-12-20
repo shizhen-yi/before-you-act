@@ -4,6 +4,7 @@ import hashlib
 import json
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -24,7 +25,9 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def verify():
+@contextmanager
+def frozen_skills():
+    """Pin both replay and payload diagnostics to the original prompts."""
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     # Rebuild each study with the two releases used to generate its prompts.
@@ -53,7 +56,12 @@ def verify():
             directory = root if file.startswith("skills/") else ROOT
             assert sha((directory / file).read_bytes()) == digest, file
         with patch.object(prompts, "SKILLS", root / "skills"):
-            return verify_study()
+            yield
+
+
+def verify():
+    with frozen_skills():
+        return verify_study()
 
 
 def verify_study():
