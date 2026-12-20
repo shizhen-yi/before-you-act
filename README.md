@@ -5,7 +5,7 @@
 **Who can read the answer? Who agreed to do the work?** Two independent Agent Skills for decisions that need a source. Each includes a local Python helper and a fictional case.
 
 **01　Scope Before Search**　[Switch readers](https://shizhen-yi.github.io/shizhen-yi/before-you-act/#scope) · [Download ZIP](https://shizhen-yi.github.io/shizhen-yi/before-you-act/scope-before-search.zip)<br>
-Keep the question and change the audience. A team answer gives way to a neutral review request with no source IDs.
+“Blue lantern” routes a ticket in Support. In public docs it means a maintenance window. [Can you reuse the saved reply?](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?reader=public&context=public&check=1#scope)
 
 **02　Meeting Ownership**　[Follow five turns](https://shizhen-yi.github.io/shizhen-yi/before-you-act/#meeting) · [Download ZIP](https://shizhen-yi.github.io/shizhen-yi/before-you-act/meeting-ownership.zip)<br>
 Jo backs out. Mina takes over, then changes Friday to Monday. Two lines establish the final commitment.
@@ -33,6 +33,17 @@ To install just one Skill, copy its folder from [skills](skills/) into your agen
 Run the [lookup](skills/scope-before-search/SKILL.md) on the trusted side. Your host supplies the audience, grants and date. Keep the store out of the model context. Send only the permitted result and the question. An exact term lookup on structured records cannot enforce identity or replace your authorization service.
 
 Change `audience` to `public` and `grants` to `[]` in a copy of the [example](skills/scope-before-search/examples/demo.json). Keep the requested team scope. The output becomes `{"decision":"handoff","evidence":[],"text":null}`. Change the scope to `public` too and the public maintenance note is available.
+
+### [The customer can get an answer. Can you send the saved reply?](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?reader=public&context=public&check=1#scope)
+
+```sh
+python3 skills/scope-before-search/scripts/scope.py skills/scope-before-search/examples/public.json \
+  --check skills/scope-before-search/examples/saved.json
+```
+
+Expect `{"reuse":false,"decision":"answer"}` and exit 1. The public note explains a maintenance window. The saved reply describes an internal routing instruction. Swap `public.json` for `demo.json` and run again. Both the text and source ID now match, so `reuse` becomes `true` and the command exits 0.
+
+Run this on the trusted host with current records and permissions. The check prints only the verdict and current decision. On exit 1 discard the saved reply. To get the current result, repeat the lookup without `--check` and its argument. Exit 2 means check the input. This compares the exact lookup output and cannot validate a paraphrase or an entire chat.
 
 ## Meeting Ownership
 
@@ -89,7 +100,7 @@ Expect exit **3** and `uncited_withdrawal` pointing to b2. The original quote st
 
 ## Check the evidence
 
-The scores below describe the original study with Meeting Ownership 1.0.0. [Version 1.1.1 has separate regression tests](tests/test_cautions.py). See also the [deadline checks for 1.2.0 and 1.2.1](tests/test_deadlines.py).
+The original study used both Skills at 1.0.0. [Saved answer checks for Scope Before Search 1.1.0](tests/test_reuse.py) run separately. [Meeting Ownership 1.1.1 has separate regression tests](tests/test_cautions.py). See also the [deadline checks for 1.2.0 and 1.2.1](tests/test_deadlines.py).
 
 The same model scored **24/24 in both arms** on a fresh set. Both scored **17/24** on an earlier set with flawed references. No accuracy gain was observed. Across the two sets the filter kept ten restricted records out of the model input. A separate counterexample shows how a nomination can still pass a citation check. [Review the results and limits](eval/RESULTS.md)
 

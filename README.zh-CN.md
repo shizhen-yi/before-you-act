@@ -5,7 +5,7 @@
 **这句话能回给客户吗？会上到底谁答应了？** 两个可以分开安装的 Agent Skill，各带一套本地 Python 脚本和虚构样例。
 
 **01　先核权限再检索**　[切换读者](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?lang=zh#scope) · [下载 ZIP](https://shizhen-yi.github.io/shizhen-yi/before-you-act/scope-before-search.zip)<br>
-保持问题和场景不变，改为对外公开。团队答案变成复核草稿，来源编号也消失了。
+“蓝灯笼”在客服队列里是转单指令，在公开文档里指维护时段。[换了读者，旧回复还能发吗？](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?lang=zh&reader=public&context=public&check=1#scope)
 
 **02　核对会议责任人**　[回放五句话](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?lang=zh#meeting) · [下载 ZIP](https://shizhen-yi.github.io/shizhen-yi/before-you-act/meeting-ownership.zip)<br>
 Jo 撤回，Mina 接手，后来又把周五改成周一。两句原话就能说清最后的承诺。
@@ -33,6 +33,17 @@ python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examp
 让接入系统提供可信的受众、授权和日期，在可信环境中运行[检索脚本](skills/scope-before-search/SKILL.md)。只把问题和允许返回的结果交给模型，完整资料库留在本地。脚本按结构化记录精确匹配术语，身份认证与真实授权仍由接入系统负责。
 
 复制[示例](skills/scope-before-search/examples/demo.json)，把 `audience` 改为 `public`，`grants` 改为 `[]`，保留原来的客服范围。结果是 `{"decision":"handoff","evidence":[],"text":null}`。再把 `scope` 也改为 `public`，就能引用公开的维护说明。
+
+### [有公开答案，为什么旧回复不能发？](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?lang=zh&reader=public&context=public&check=1#scope)
+
+```sh
+python3 skills/scope-before-search/scripts/scope.py skills/scope-before-search/examples/public.json \
+  --check skills/scope-before-search/examples/saved.json
+```
+
+这个例子会输出 `{"reuse":false,"decision":"answer"}`，退出码为 1。客户可以看到维护说明，旧回复却写的是内部转单流程。把 `public.json` 换成 `demo.json` 再跑一次，原文和来源编号都对得上，`reuse` 变为 `true`，退出码为 0。
+
+请在可信环境中用最新资料和授权复核。脚本只返回复用判断和当前处理方式，不输出两份正文或编号。退出码 1 时丢弃旧答，需要新答时去掉 `--check` 和对应文件再查。退出码 2 时先检查输入。这项检查只覆盖原始检索结果，不判断改写稿或整段对话。
 
 ## 核对会议责任人
 
@@ -89,7 +100,7 @@ python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examp
 
 ## 本地复核
 
-下方是会议责任归属 1.0.0 的原始盲测成绩。1.1.1 的提醒另有[回归测试](tests/test_cautions.py)。 1.2.0 和 1.2.1 新增[期限检查用例](tests/test_deadlines.py)。
+原始盲测使用两个 Skill 的 1.0.0 版。检索 1.1.0 的[旧答复核](tests/test_reuse.py)单独测试。会议 1.1.1 的提醒另有[回归测试](tests/test_cautions.py)。 1.2.0 和 1.2.1 新增[期限检查用例](tests/test_deadlines.py)。
 
 同一模型，有无 Skill 两组在新一套盲测中都答对了 **24/24**。第一套存在参考答案错误，两组原始分均为 **17/24**。没有测出准确率优势。两套题合计，受限记录进入模型输入的数量从 10 条降到 0 条。另一个反例也值得看，提名别人的人可能通过脚本的引用检查。[查看逐题证据和局限](eval/RESULTS.md)
 

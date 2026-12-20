@@ -18,13 +18,19 @@ def example(skill, file="demo"):
 
 def snapshots():
     query = example("scope-before-search")
-    lookups = {}
+    saved = example("scope-before-search", "saved")
+    public = example("scope-before-search", "public")
+    if scope.resolve(query) != saved or dict(query, audience="public", grants=[], scope="public") != public:
+        raise ValueError("Unexpected lookup example")
+    lookups, reuse = {}, {}
     for audience in ("internal", "public"):
         grants = query["grants"] if audience == "internal" else []
-        lookups[audience] = [
-            scope.resolve(dict(query, audience=audience, grants=grants, scope=selected))
+        inputs = [
+            dict(query, audience=audience, grants=grants, scope=selected)
             for selected in (query["scope"], "public", None)
         ]
+        lookups[audience] = [scope.resolve(current) for current in inputs]
+        reuse[audience] = [scope.check(current, saved) for current in inputs]
     meeting = example("meeting-ownership")
     # Editorial readings by step. The checker verifies citation structure only.
     stages = [
@@ -69,7 +75,7 @@ def snapshots():
     alternate = deadline_checks(revised)
     return dict(
         deadlines=deadlines, revision=dict(turn=revised["turns"][-1], deadlines=alternate),
-        lookups=lookups, turns=meeting["turns"], states=states, probes=probes,
+        lookups=lookups, reuse=reuse, turns=meeting["turns"], states=states, probes=probes,
         caution=dict(draft=draft, result=check),
     )
 

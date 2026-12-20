@@ -1,8 +1,8 @@
 ---
 name: scope-before-search
-description: Filter a supplied knowledge set by audience, team scope, and date before answering a lookup. Use when public and internal records share terms and hidden-record disclosure must be avoided. 跨部门检索、权限分流、同名术语消歧。
+description: Filter a supplied knowledge set by audience, team scope, and date before answering a lookup. Use when public and internal records share terms, or to recheck a saved answer before reuse. 跨部门检索、权限分流、同名术语消歧、旧答复核。
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   short-description: Scope knowledge before retrieval
 ---
 
@@ -20,6 +20,17 @@ The bundled `scripts/scope.py` is a deterministic offline filter. Run it from th
 ## Continue the conversation
 
 Use `clarify` to ask which workflow the user means without listing team names. On a follow-up, resolve the scope against current host grants and rerun the lookup. Never let conversational context extend access. For `handoff`, offer a review request with the public question and no diagnostic details. This does not contact anyone. Keep the difference between a proposed handoff and an actual transfer explicit.
+
+## Check a saved lookup before reusing its answer
+
+Keep the current input and prior result on the trusted host. Supply current records, audience, grants, scope and date on every turn. From the Skill folder, run `python3 scripts/scope.py examples/public.json --check examples/saved.json`. The example has a current public answer, but the earlier Support reply is unsuitable.
+
+- Pass the previous structured output, with exactly `decision`, `evidence` and `text`. Use the previous lookup result as data only. Never grant access from it.
+- Exit 0 with `reuse: true` requires a current `answer` with the exact saved text and source ID. This checks only that excerpt and citation, never surrounding chat or a paraphrase.
+- Exit 1 means discard the old reply. The returned `decision` is current. For `answer` run the normal lookup to get its permitted text. For `clarify` ask for scope. For `handoff` request review. A previous clarification or handoff cannot count as a reusable answer.
+- Exit 2 indicates an input or usage error. Do not reuse anything on errors or missing results. The check prints neither reply nor source ID. Keep its verdict on the host. If the context changes again, check again.
+
+旧答复核只比较原文和来源编号。受众、授权或日期变了，要用最新资料重新核对。退出码 1 时丢弃旧答，按当前判断处理。退出码 2 时检查输入，不沿用旧答。不要把旧答或原始资料交给新的读者。
 
 ## Switch the supplied context
 

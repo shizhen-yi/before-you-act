@@ -2,9 +2,9 @@
 
 [English guide](../README.md) · [中文说明](../README.zh-CN.md) · [Protocol](protocol.md) · [Exact contract](task.md)
 
-**Replay uses the original helpers.** Both studies used Meeting Ownership 1.0.0. The [archived ZIP](meeting-ownership-1.0.0.zip) preserves that release. `tools/replay.py` checks its hash and each frozen file, then rebuilds the original prompts in a temporary directory. The newer cautions are covered by [separate tests](../tests/test_cautions.py). Their effect on model accuracy has not been measured.
+**Replay uses the original helpers.** Both studies ran with [Scope Before Search 1.0.0](scope-before-search-1.0.0.zip) and [Meeting Ownership 1.0.0](meeting-ownership-1.0.0.zip). `tools/replay.py` checks both archives and the frozen file list before reconstructing the prompts in a temporary directory. The [saved answer check](../tests/test_reuse.py) and [meeting cautions](../tests/test_cautions.py) have separate rule tests. Their effect on model accuracy has not been measured.
 
-**复测使用当时的版本。** 两次盲测都使用会议责任归属 1.0.0。回放会核对原压缩包和每份冻结文件，再在临时目录重建提示词。新版提醒只做了独立规则测试，未用新版重跑模型。
+**复测使用当时的版本。** 两次盲测都使用两个 Skill 的 1.0.0 版。回放会核对两个原始压缩包和每份冻结文件，再在临时目录重建提示词。旧答复核和会议提醒单独做了规则测试，未用新版重跑模型。
 
 **No accuracy lead in either run.** The measurable difference was which records reached the model. The local filter kept ten restricted records out of the assisted user prompts across both sets. A citation checker caught broken references but also accepted a plausible, wrong attribution.
 

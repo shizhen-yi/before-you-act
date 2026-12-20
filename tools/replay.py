@@ -27,24 +27,31 @@ def sha(data):
 def verify():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
-    archive = ROOT / "eval" / "meeting-ownership-1.0.0.zip"
-    expected = "fa43a9f5b016977d03099659d25164604cc2e90ced50cb8cfe769f96ff299a0b"
-    assert sha(archive.read_bytes()) == expected, archive
-    # Both studies ran with v1.0.0. Recreate only their pinned skill files.
-    prefix = "skills/meeting-ownership/"
-    with tempfile.TemporaryDirectory() as tmp, ZipFile(archive) as original:
+    # Rebuild each study with the two releases used to generate its prompts.
+    archives = {
+        "meeting-ownership": "fa43a9f5b016977d03099659d25164604cc2e90ced50cb8cfe769f96ff299a0b",
+        "scope-before-search": "e87c2efbd57748ec4dfe7e70f528e913d67476524c73b1b21eef4258f8624a6e",
+    }
+    with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
-        for file, digest in load("freeze").items():
-            if file.startswith(prefix):
-                data = original.read(file[len(prefix):])
-            else:
-                data = (ROOT / file).read_bytes()
-            assert sha(data) == digest, file
-            if file.startswith("skills/"):
-                target = (root / file).resolve()
-                assert target.is_relative_to(root / "skills"), file
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(data)
+        frozen = load("freeze")
+        for name, expected in archives.items():
+            archive = ROOT / "eval" / (name + "-1.0.0.zip")
+            assert sha(archive.read_bytes()) == expected, archive
+            prefix = "skills/" + name + "/"
+            with ZipFile(archive) as original:
+                for file, digest in frozen.items():
+                    if not file.startswith(prefix):
+                        continue
+                    data = original.read(file[len(prefix):])
+                    assert sha(data) == digest, file
+                    target = (root / file).resolve()
+                    assert target.is_relative_to(root / "skills" / name), file
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(data)
+        for file, digest in frozen.items():
+            directory = root if file.startswith("skills/") else ROOT
+            assert sha((directory / file).read_bytes()) == digest, file
         with patch.object(prompts, "SKILLS", root / "skills"):
             return verify_study()
 

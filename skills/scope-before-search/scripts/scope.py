@@ -92,6 +92,23 @@ def resolve(data):
     return {"decision": "answer", "evidence": [doc["id"]], "text": doc["text"]}
 
 
+def check(data, saved):
+    """Compare a prior lookup with a fresh one. Return no text or IDs."""
+    current = resolve(data)
+    if not isinstance(saved, dict) or set(saved) != {"decision", "text", "evidence"}:
+        raise ValueError("expected a saved lookup")
+    decision = saved["decision"]
+    ids = saved["evidence"]
+    if decision == "answer":
+        if not isinstance(ids, list) or len(ids) != 1:
+            raise ValueError("expected one source")
+        _text(ids[0], "id").encode("utf-8")
+        _text(saved["text"], "text").encode("utf-8")
+    elif decision not in ("clarify", "handoff") or ids != [] or saved["text"] is not None:
+        raise ValueError("invalid saved lookup")
+    return {"reuse": decision == "answer" and saved == current, "decision": current["decision"]}
+
+
 def unique_fields(pairs):
     obj = dict(pairs)
     if len(obj) != len(pairs):
@@ -99,17 +116,20 @@ def unique_fields(pairs):
     return obj
 
 
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+
+
 def main():
-    if len(sys.argv) != 2:
-        print("usage: scope.py INPUT.json", file=sys.stderr)
+    comparing = len(sys.argv) == 4 and sys.argv[2] == "--check"
+    if not comparing and len(sys.argv) != 2:
+        print("usage: scope.py INPUT.json [--check SAVED.json]", file=sys.stderr)
         return 2
     try:
-        data = json.loads(
-            Path(sys.argv[1]).read_text(encoding="utf-8"),
-            object_pairs_hook=unique_fields,
-        )
-        print(json.dumps(resolve(data), ensure_ascii=False, separators=(",", ":")))
-        return 0
+        data = read_json(sys.argv[1])
+        result = check(data, read_json(sys.argv[3])) if comparing else resolve(data)
+        print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+        return 1 if comparing and not result["reuse"] else 0
     except (OSError, ValueError, TypeError, RecursionError):
         print("invalid lookup input or unreadable file", file=sys.stderr)
         return 2
