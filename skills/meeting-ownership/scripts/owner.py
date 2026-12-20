@@ -40,7 +40,7 @@ PROPOSE = re.compile(
     r"\b(should|could|maybe|can [^.!?]{1,60} take|nominate|suggest)\b|建议|可以让|提议|要不", re.I
 )
 CONDITION = re.compile(
-    r"\b(if|unless|provided|once|pending)\b|如果|除非|只要|前提|等到|才会", re.I
+    r"\b(if|unless|provided|once|pending)\b|如果|除非|只要|前提(?!交|供|报|审|出)|等到|才会", re.I
 )
 DATE_WORD = re.compile(
     r"\b(?:(?:by|before|on|this|next) )?(?:tomorrow|today|monday|tuesday|wednesday|thursday|friday|saturday|sunday|noon|tonight)\b(?: (?:morning|afternoon|evening|noon))?"
@@ -74,6 +74,96 @@ def wording_cautions(text):
         yield "ability_possible"
 
 
+# A deadline may be quoted accurately from the *old* side of a correction.
+# Only flag a direction we can read. Two dates alone can describe a range.
+MOVE = re.compile(
+    r"\b(?:mov(?:e[ds]?|ing)|chang(?:e[ds]?|ing)|push(?:ed|ing)?|"
+    r"shift(?:ed|ing)?|reschedul(?:e[ds]?|ing)|postpon(?:e[ds]?|ing))\b|改期|调整|推迟|延期|提前",
+    re.I,
+)
+OLD_FIRST = re.compile(
+    r"(?:(?:is|was|has been)\s+)?(?:moved|changed|shifted|pushed|rescheduled|postponed)\s+to"
+    r"|(?:已|再|现在|现)?(?:改|改期|调整|变更|推迟|提前|延)(?:到|至|为|成)", re.I
+)
+NEW_FIRST = re.compile(
+    r"instead of|rather than|replaces|"
+    r"(?:is (?:the )?(?:new |final )?(?:deadline|date|target)[, ]+)?not|"
+    r"(?:(?:发送?|提交|交付|完成|上交|更新|发布)[，,]?\s*)?(?:而不是|不是|不再按)|替代|取代",
+    re.I,
+)
+VOID_AFTER = re.compile(
+    r"\s*(?:(?:is |was )?no longer (?:the |our |a )?(?:target|deadline|date|valid|applies)\b"
+    r"|(?:已|已经)?(?:作废|取消(?=$|[了，。；！\s])|失效|不再(?:适用|有效|算数)))", re.I
+)
+NEGATED_MOVE = re.compile(
+    r"(?:\bnot|n['’]t|\bnever)\s+(?:(?:going to|want to|agree to|be|actually)\s+)?(?:mov|chang|push|shift|reschedul|postpon)"
+    r"|(?:不|别|没有|未)(?:要|再|同意|打算)?(?:改|调整|推迟|提前|延)", re.I
+)
+
+
+def day_key(text):
+    """Compare known day phrases without the optional on/by preposition."""
+    return re.sub(r"^(?:by|on)\s+", "", text.casefold())
+
+
+def date_changes(text, dates):
+    """Yield explicit old/new pairs in speaking order, never a computed date."""
+    if NEGATED_MOVE.search(text) or "?" in text or "？" in text:
+        return
+    # Keep the order when one edit cancels a date and the next restores it.
+    for index, first in enumerate(dates):
+        if VOID_AFTER.match(text, first.end()):
+            yield day_key(first.group()), None
+            continue
+        if index + 1 == len(dates):
+            break
+        second = dates[index + 1]
+        link = text[first.end():second.start()].strip(" \t,，")
+        left, right = day_key(first.group()), day_key(second.group())
+        if left == right:
+            continue
+        prefix = re.split(r"[.!?。！？;；]", text[max(0, first.start() - 96):first.start()])[-1]
+        if NEW_FIRST.fullmatch(link):
+            yield right, left
+        elif OLD_FIRST.fullmatch(link) or (
+            link.casefold() in ("to", "到", "至")
+            and MOVE.search(prefix)
+        ):
+            yield left, right
+
+
+def due_cautions(turns, answer):
+    due = answer["due"]
+    if not due:
+        return []
+    ids, speaker = set(answer["evidence"]), answer["owner"]
+    quotes = [t for t in turns if t["id"] in ids and due in t["text"]]
+    if not any(t["speaker"] == speaker for t in quotes):
+        return [{"code": "due_only_other_speaker", "evidence": [t["id"] for t in quotes]}]
+    if not DATE_WORD.fullmatch(due):
+        return []
+    wanted = day_key(due)
+    replaced = None
+    for turn in turns:
+        text = turn["text"]
+        if turn["speaker"] != speaker or any(wording_cautions(text)) or REPORTED_SPEECH.search(text):
+            continue
+        dates = list(DATE_WORD.finditer(text))
+        changed = False
+        for old, new in date_changes(text, dates):
+            changed = True
+            if old == wanted:
+                replaced = turn["id"]
+            elif new == wanted:
+                replaced = None
+        # A direct, cited return to the original day can supersede an earlier edit.
+        if (not changed and len(dates) == 1 and turn["id"] in ids and day_key(dates[0].group()) == wanted
+                and ACCEPT.search(text) and not WITHDRAW.search(text)
+                and not text.rstrip().endswith(("?", "？"))):
+            replaced = None
+    return [{"code": "due_replaced", "evidence": [replaced]}] if replaced else []
+
+
 def commitment_cautions(task, turns, answer):
     """Read the claimed owner's lines in transcript order, even for reversed IDs."""
     ids = set(answer["evidence"])
@@ -97,6 +187,7 @@ def commitment_cautions(task, turns, answer):
             withdrawal = None
     if withdrawal:
         findings.append(withdrawal)
+    findings.extend(due_cautions(turns, answer))
     return findings
 
 

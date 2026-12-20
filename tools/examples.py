@@ -61,7 +61,19 @@ def snapshots():
     ]
     if not check["ok"] or check.get("cautions") != expected:
         raise ValueError("Unexpected wording cautions")
+    deadlines = []
+    for file, warnings in [
+        ("stale-due", [{"code": "due_replaced", "evidence": ["m5"]}]),
+        ("other-due", [{"code": "due_only_other_speaker", "evidence": ["m2"]}]),
+        ("proposed", []),
+    ]:
+        claim = example("meeting-ownership", file)
+        result = owner.check(meeting, claim)
+        if not result["ok"] or result.get("cautions", []) != warnings:
+            raise ValueError(f"Unexpected deadline check for {file}")
+        deadlines.append(dict(draft=claim, result=result))
     return dict(
+        deadlines=deadlines,
         lookups=lookups, turns=meeting["turns"], states=states, probes=probes,
         caution=dict(draft=draft, result=check),
     )

@@ -44,6 +44,15 @@ python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examp
 
 以上为译文。只引第 5 句会丢掉任务，只引第 4 句会留下过时的日期。[查看最后的判断](skills/meeting-ownership/examples/proposed.json)。两个脚本都不会派单或发消息。
 
+### [周五出现了两次，能写进纪要吗？](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?lang=zh#deadline)
+
+```sh
+python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examples/demo.json \
+  --check skills/meeting-ownership/examples/stale-due.json --fail-on-caution
+```
+
+**预期退出码为 3。** 草稿引用了两句原话，格式检查通过。`due_replaced` 指向 m5，Mina 在这里把周五改到了周一。换成 `other-due.json`，脚本会标出 m2，草稿引用的两句话里只有 Jo 提到了周四。换成 `proposed.json`，周一这份草稿通过检查，退出码为 0。脚本保留原稿，最终由你核对承诺。
+
 ### [谁答应周五发纪要？](https://shizhen-yi.github.io/shizhen-yi/before-you-act/?lang=zh#caution)
 
 > **q1 · Mina**　Jo 说过，“我周五发会议纪要。”
@@ -78,7 +87,7 @@ python3 skills/meeting-ownership/scripts/owner.py skills/meeting-ownership/examp
 
 ## 本地复核
 
-下方是会议责任归属 1.0.0 的原始盲测成绩。1.1.1 的提醒另有[回归测试](tests/test_cautions.py)。
+下方是会议责任归属 1.0.0 的原始盲测成绩。1.1.1 的提醒另有[回归测试](tests/test_cautions.py)。 1.2.0 新增[期限检查用例](tests/test_deadlines.py)。
 
 同一模型，有无 Skill 两组在新一套盲测中都答对了 **24/24**。第一套存在参考答案错误，两组原始分均为 **17/24**。没有测出准确率优势。两套题合计，受限记录进入模型输入的数量从 10 条降到 0 条。另一个反例也值得看，提名别人的人可能通过脚本的引用检查。[查看逐题证据和局限](eval/RESULTS.md)
 

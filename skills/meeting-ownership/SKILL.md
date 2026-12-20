@@ -2,7 +2,7 @@
 name: meeting-ownership
 description: Determine who explicitly accepted one meeting action, track handoffs and changed deadlines, and cite the original turns. Use for meeting follow-ups and action item audits. 会议责任归属、改期、撤回与行动项复核。
 metadata:
-  version: "1.1.1"
+  version: "1.2.0"
 ---
 
 # Meeting ownership
@@ -27,6 +27,19 @@ python3 scripts/owner.py examples/demo.json --check examples/proposed.json
 ```
 
 The first command highlights wording and retains the full timeline. Cues can miss paraphrases, split dates or misread negation. Check the original. The second checks the structure of a [proposed answer](examples/proposed.json), unique citations, whether the owner spoke on a cited line and whether a quoted deadline occurs there. An unrelated remark or a refusal can still pass those structural tests. Read the meaning before acting.
+
+### Which date belongs to the owner?
+
+```sh
+python3 scripts/owner.py examples/demo.json --check examples/stale-due.json --fail-on-caution
+python3 scripts/owner.py examples/demo.json --check examples/other-due.json --fail-on-caution
+```
+
+Both commands exit 3. Without the flag, the same warnings appear with exit 0. Neither command edits the draft.
+
+- `due_replaced` points to m5. Check for a later correction by the same owner even if the draft omits that turn. The helper recognizes some explicit pairs such as “Monday instead of Friday” and “周五改到周一”, plus cancellations like “周五作废”. It can miss indirect changes or confuse two tasks. It never converts relative dates to calendar dates.
+- `due_only_other_speaker` points to m2. Only Jo mentions Thursday in the cited turns. A valid relay can also trigger this warning. Look for the owner's own words before carrying a date across a handoff.
+- Compare `examples/proposed.json`. Keep both m4 for the handoff and m5 for Monday. With no warning this example exits 0. Confirm the action in context even when the check is quiet.
 
 ### Try a misleading citation
 
